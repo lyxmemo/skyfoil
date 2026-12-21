@@ -1,0 +1,79 @@
+{
+  "release": "2026-12-24",
+  "sources": {
+    "DP": {
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_DP_CSV.zip",
+      "sha256": "2677d85df4e3479ac673946bfc6f8d3adee83dbf84a803c011afb42c4af61bee",
+      "tables": {
+        "DP_BASE.csv": {
+          "rows": 1196,
+          "dates": [
+            "2026/12/24"
+          ]
+        },
+        "DP_RTE.csv": {
+          "rows": 12366,
+          "dates": [
+            "2026/12/24"
+          ]
+        },
+        "DP_APT.csv": {
+          "rows": 6383,
+          "dates": [
+            "2026/12/24"
+          ]
+        }
+      }
+    },
+    "STAR": {
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_STAR_CSV.zip",
+      "sha256": "2a243c6585483bfc0ae3ba25f678c08066661f185e880332b37b351c5196547c",
+      "tables": {
+        "STAR_BASE.csv": {
+          "rows": 692,
+          "dates": [
+            "2026/12/24"
+          ]
+        },
+        "STAR_RTE.csv": {
+          "rows": 17779,
+          "dates": [
+            "2026/12/24"
+          ]
+        },
+        "STAR_APT.csv": {
+          "rows": 3482,
+          "dates": [
+            "2026/12/24"
+          ]
+        }
+      }
+    },
+    "PFR": {
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_PFR_CSV.zip",
+      "sha256": "39c8340608a1a47a31d95f9e9a98a2a3dd080b32ae64eda19dcc39a29727c68b",
+      "tables": {
+        "PFR_BASE.csv": {
+          "rows": 13366,
+          "dates": [
+            "2026/12/24"
+          ]
+        }
+      }
+    },
+    "CDR": {
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_CDR_CSV.zip",
+      "sha256": "17b4f679f7ee34a745e6a9eea7e3502cade39cfef2d5864e62cf1e7d19f3cdb3",
+      "tables": {
+        "CDR.csv": {
+          "rows": 41938,
+          "dates": []
+        }
+      }
+    }
+  },
+  "bodies": 5128,
+  "pairs": 12451,
+  "routes": 49257,
+  "skipped": {}
+}

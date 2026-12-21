@@ -1,0 +1,39 @@
+{
+  "name": "skyfoil-local",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node runtime/server.js",
+    "dev": "vite --host 127.0.0.1 --port 5386 --strictPort",
+    "build": "tsc --project tsconfig.server.json && vite build && node scripts/compress.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify:local": "node scripts/verify-local.mjs",
+    "verify:data": "python3 tools/release.py verify",
+    "check": "tsc --noEmit --noUnusedLocals --noUnusedParameters"
+  },
+  "dependencies": {
+    "@mapbox/vector-tile": "2.0.4",
+    "fflate": "0.8.2",
+    "leaflet": "1.9.4",
+    "lucide-react": "1.31.0",
+    "pbf": "4.0.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.20",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "@xmldom/xmldom": "0.9.12",
+    "tsx": "4.22.1",
+    "typescript": "5.9.3",
+    "vite": "8.0.13"
+  }
+}

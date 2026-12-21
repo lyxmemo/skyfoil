@@ -1,0 +1,21 @@
+{
+  "effective": "2026-11-26",
+  "next": "2026-12-24",
+  "airports": 11958,
+  "facilities": 18140,
+  "public": 4402,
+  "runways": 21670,
+  "frequencies": 28163,
+  "navs": 1346,
+  "fixes": 62039,
+  "plates": 22765,
+  "plateCycle": "2612",
+  "plateEnd": "0901Z  12/24/26",
+  "plateStart": "0901Z  11/26/26",
+  "airspace": {
+    "transitions": 3114,
+    "controlled": 2015,
+    "sua": 1386
+  },
+  "suaUpdated": "2026-10-29"
+}

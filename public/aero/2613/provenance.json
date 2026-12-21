@@ -1,0 +1,105 @@
+{
+  "cycle": "2613",
+  "sources": {
+    "APT": {
+      "sha256": "986971fd334d2233df13be9879c1882584d2c7b18317ded4b8777b75897b3031",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_APT_CSV.zip",
+      "bytes": 8505908,
+      "date": "2026-12-24"
+    },
+    "ATC": {
+      "sha256": "0160d5f13db81bf0a5366df092c738752d64ede334652ae636951ea4e98a9616",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_ATC_CSV.zip",
+      "bytes": 687719,
+      "date": "2026-12-24"
+    },
+    "AWOS": {
+      "sha256": "1e9733a9550f773e1df49ca339b953d41a0740213b05b575adc5260a017ccc74",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_AWOS_CSV.zip",
+      "bytes": 546228,
+      "date": "2026-12-24"
+    },
+    "AWY": {
+      "sha256": "acd3167dd18b9cfe045fc61f19f83c787d2404f5af4379fefdec29a2654171e8",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_AWY_CSV.zip",
+      "bytes": 1047497,
+      "date": "2026-12-24"
+    },
+    "FIX": {
+      "sha256": "86337e2eae6603cd94dad9c1e5afdabda49980a1fb124f7762ee5c344c6c967e",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_FIX_CSV.zip",
+      "bytes": 3808577,
+      "date": "2026-12-24"
+    },
+    "FRQ": {
+      "sha256": "f77ee1233cc043c4d535f6d71d873e8b13b2f0dcd625df5be240b31a80762d13",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_FRQ_CSV.zip",
+      "bytes": 1367880,
+      "date": "2026-12-24"
+    },
+    "ILS": {
+      "sha256": "279a71479f9cba2f4fbf70dec1a70bc60b02d331ef19a122a6b2b981e8b6658c",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_ILS_CSV.zip",
+      "bytes": 741771,
+      "date": "2026-12-24"
+    },
+    "NAV": {
+      "sha256": "5497c81875e341db10b7eb611ecfe0398f299393917f2b9afb326e90ac92c842",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_NAV_CSV.zip",
+      "bytes": 660995,
+      "date": "2026-12-24"
+    },
+    "d-TPP": {
+      "sha256": "4e80d28272c7d15b1ec20fdd7107def0cdbf4576d8ebdccd3c1d0f8e633e2846",
+      "url": "https://aeronav.faa.gov/d-tpp/2613/xml_data/d-TPP_Metafile.xml",
+      "bytes": 16233652,
+      "date": "2026-12-24"
+    },
+    "Class airspace": {
+      "sha256": "f1853fe928bb25df346d170d2fdcc1422aaacc58ba9e741e25285e12f349e61c",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/2026-12-24/class_airspace_shape_files.zip",
+      "bytes": 150804131,
+      "date": null
+    },
+    "SUA": {
+      "sha256": "bed4430bdacaa472f16a382826584edf4ef9c0a4993b74dca7569e95a586341a",
+      "url": "https://opendata.arcgis.com/api/v3/datasets/dd0d1b726e504137ab3c41b21835d05b_0/downloads/data?format=geojson&spatialRefId=4326",
+      "bytes": 33662807,
+      "date": "2026-10-29"
+    },
+    "DP": {
+      "sha256": "2677d85df4e3479ac673946bfc6f8d3adee83dbf84a803c011afb42c4af61bee",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_DP_CSV.zip",
+      "bytes": 662929,
+      "date": "2026-12-24"
+    },
+    "STAR": {
+      "sha256": "2a243c6585483bfc0ae3ba25f678c08066661f185e880332b37b351c5196547c",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_STAR_CSV.zip",
+      "bytes": 651764,
+      "date": "2026-12-24"
+    },
+    "PFR": {
+      "sha256": "39c8340608a1a47a31d95f9e9a98a2a3dd080b32ae64eda19dcc39a29727c68b",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_PFR_CSV.zip",
+      "bytes": 1488104,
+      "date": "2026-12-24"
+    },
+    "CDR": {
+      "sha256": "17b4f679f7ee34a745e6a9eea7e3502cade39cfef2d5864e62cf1e7d19f3cdb3",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_CDR_CSV.zip",
+      "bytes": 1258554,
+      "date": null
+    }
+  },
+  "dateNotes": [
+    "SUA record date 2026-10-29"
+  ],
+  "rawAirways": {
+    "otherFamily": 1895,
+    "noDestination": 1321,
+    "otherRegion": 1873,
+    "indexed": 14191,
+    "flaggedGap": 186
+  }
+}

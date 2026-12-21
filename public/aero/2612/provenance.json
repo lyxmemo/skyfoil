@@ -1,0 +1,109 @@
+{
+  "cycle": "2612",
+  "sources": {
+    "APT": {
+      "sha256": "eef99c93e896073f2f8634232346de44ff833cc0a5113ca89cae15daab5a854b",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_APT_CSV.zip",
+      "bytes": 8513519,
+      "date": "2026-11-26"
+    },
+    "ATC": {
+      "sha256": "c8bf087644268554dbe4bfe1b77d4881609c7a6a9b7723a3078515b515eb43c5",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_ATC_CSV.zip",
+      "bytes": 689342,
+      "date": "2026-11-26"
+    },
+    "AWOS": {
+      "sha256": "789fea46331fb3ab0b8864249dbbfcf01afca3a3d8720dfeab32257261d43af5",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_AWOS_CSV.zip",
+      "bytes": 547999,
+      "date": "2026-11-26"
+    },
+    "AWY": {
+      "sha256": "ebaf13c6c4572cc21b13b43252574def039b94c00359b6bf36a22208ac850036",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_AWY_CSV.zip",
+      "bytes": 1051713,
+      "date": "2026-10-29"
+    },
+    "FIX": {
+      "sha256": "93389f4414716ed330c0e838ed1e403ca78c24e2ae96653ffa218ff83b005c54",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_FIX_CSV.zip",
+      "bytes": 3808444,
+      "date": "2026-11-26"
+    },
+    "FRQ": {
+      "sha256": "bb20e1a3a9c22b1afe55e514e730336bdbde7638860486db9924846a276e8ace",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_FRQ_CSV.zip",
+      "bytes": 1367660,
+      "date": "2026-11-26"
+    },
+    "ILS": {
+      "sha256": "467dea3d566a4095450df1d2063cbbd50dc4ad9ff825c160779cfd1c126bd7e0",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_ILS_CSV.zip",
+      "bytes": 744013,
+      "date": "2026-11-26"
+    },
+    "NAV": {
+      "sha256": "83ea508100751172382104fc589f060512dfe3c72e4a976fdae8d6a39269089d",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_NAV_CSV.zip",
+      "bytes": 663915,
+      "date": "2026-11-26"
+    },
+    "d-TPP": {
+      "sha256": "0f0f97a668b19826d8f69f4bb88996455f51f0d0682534823168fbffa2793d61",
+      "url": "https://aeronav.faa.gov/d-tpp/2612/xml_data/d-TPP_Metafile.xml",
+      "bytes": 16137781,
+      "date": "2026-11-26"
+    },
+    "Class airspace": {
+      "sha256": "a4c558a1c317dfa1ac096c4fe5a4486d865832baabf1f324c49d0869080dba01",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/2026-11-26/class_airspace_shape_files.zip",
+      "bytes": 149804280,
+      "date": null
+    },
+    "SUA": {
+      "sha256": "bed4430bdacaa472f16a382826584edf4ef9c0a4993b74dca7569e95a586341a",
+      "url": "https://opendata.arcgis.com/api/v3/datasets/dd0d1b726e504137ab3c41b21835d05b_0/downloads/data?format=geojson&spatialRefId=4326",
+      "bytes": 33662807,
+      "date": "2026-10-29"
+    },
+    "DP": {
+      "sha256": "26df8b3b02a59881acecd1b5595f21d2bee188be617ecd34c77cc2b30dc617aa",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_DP_CSV.zip",
+      "bytes": 663269,
+      "date": "2026-10-29"
+    },
+    "STAR": {
+      "sha256": "657af4ea5dee0bf33f86e4c93979746c99ff7fbc3f9335f0d9d78b9e344146d2",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_STAR_CSV.zip",
+      "bytes": 653534,
+      "date": "2026-10-29"
+    },
+    "PFR": {
+      "sha256": "cf7b2c449fadd396902e74d01d7f0ae47e0c181ba6b8881c2f2fa2bbe0c1e7f6",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_PFR_CSV.zip",
+      "bytes": 1475519,
+      "date": "2026-10-29"
+    },
+    "CDR": {
+      "sha256": "51f110fbf1b03fd945bcc418d98f9158b5d8902055c868c0055fb916cb65ccc0",
+      "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/26_Nov_2026_CDR_CSV.zip",
+      "bytes": 1260648,
+      "date": null
+    }
+  },
+  "dateNotes": [
+    "AWY record date 2026-10-29",
+    "SUA record date 2026-10-29",
+    "DP record date 2026-10-29",
+    "STAR record date 2026-10-29",
+    "PFR record date 2026-10-29"
+  ],
+  "rawAirways": {
+    "otherFamily": 1885,
+    "noDestination": 1321,
+    "otherRegion": 1883,
+    "indexed": 14267,
+    "flaggedGap": 184
+  }
+}

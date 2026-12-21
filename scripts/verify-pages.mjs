@@ -15,7 +15,8 @@ assert.ok(site.pathname.endsWith('/') && !site.search && !site.hash)
 const local = ['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname)
 assert.ok(site.protocol === 'https:' || local)
 Object.assign(globalThis, { __SKYFOIL_BASE__: site.pathname, location: { origin: site.origin } })
-const { atlasById, pageTiles } = await import('../app/atlas.ts')
+const { atlasById, pageTiles, sheetAt } = await import('../app/atlas.ts')
+const { states } = await import('../app/states.ts')
 const { tileParts } = await import('../app/pages/sheetData.ts')
 const { staticQuery, areaObstacles } = await import('../app/pages/mapData.ts')
 const { mapUrl } = await import('../app/chartLookup.ts')
@@ -48,6 +49,7 @@ async function check(url, options = {}) {
       if (path.endsWith('.pdf')) assert.match(type, /application\/pdf/i)
       if (path.endsWith('.html')) assert.match(type, /text\/html/i)
       if (path.endsWith('.webp')) assert.match(type, /image\/webp/i)
+      if (path.endsWith('.avif')) assert.match(type, /image\/avif/i)
       const data = Buffer.from(await reply.arrayBuffer())
       assert.equal(sha(data), sha(read(path)), path + ' does not match the build')
       checked.add(path)
@@ -101,6 +103,25 @@ for (const [name, { sheet }] of atlasById) {
     }
   }
 }
+// Test detail at a real field in every jurisdiction, independently of the
+// center of a chart or the examples linked from the README.
+assert.equal(Object.keys(states).length, 49)
+for (const ed of ['2612', '2613']) {
+  const fields = JSON.parse(gunzipSync(read('aero/' + ed + '/airports.bin')))
+  fields.sort((a, b) => Number(b.pub) - Number(a.pub) || b.rwy - a.rwy)
+  for (const st of Object.keys(states)) {
+    const field = fields.find((f) => f.st === st)
+    assert.ok(field, 'Missing directory entry in ' + st)
+    const panel = sheetAt(field, false)
+    assert.ok(panel, 'Missing sectional in ' + st)
+    const { x, y } = panel.xy(field)
+    const tiles = pageTiles(panel.sheet, 1, [x, y, x + 1, y + 1], ed)
+    assert.ok(tiles.length, st + ' · ' + field.id)
+    for (const tile of tiles) {
+      for (const src of tileParts(tile.url, types)) work.add(src)
+    }
+  }
+}
 for (const label of ['Royal City', 'Priest Point']) {
   const site = exactSites(label)[0]
   assert.equal(site.name, label)
@@ -150,5 +171,6 @@ const obstacles = await areaObstacles(
   new AbortController().signal,
 )
 assert.ok(obstacles.matches > 10)
+console.log('Verified detail at fields across all 48 states and Washington, DC.')
 console.log('Verified search, native chart hits and regional obstacle queries.')
 console.log('Matched', checked.size, 'files ·', bytes, 'bytes ·', site.href)

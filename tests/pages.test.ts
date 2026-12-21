@@ -251,3 +251,81 @@ test('Web airport cards identify supplemental forecasts, local-only feeds and di
   assert.match(notices, /FAA NOTAM Search/)
   assert.doesNotMatch(notices, /Check configured source/)
 })
+
+function stationRow(id: string) {
+  return {
+    attributes: {
+      station_id: id,
+      observation_time: Date.now() - 60000,
+      latitude: 47.92,
+      longitude: -122.28,
+      winddir: 180,
+      wind_speed_kt: 7,
+      flight_category: 'VFR',
+      raw_text: 'METAR ' + id + ' 211953Z 18007KT 10SM FEW020 06/01 A2991',
+    },
+  }
+}
+test('A regional METAR failure keeps good observations with a coverage warning and an age limit', async (t) => {
+  const { publicWeather } = await import('../app/pages/weather')
+  const { feedState, sourceText } = await import('../app/freshness')
+  const calls = [0, 0]
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const region = new URL(url).searchParams.get('where')!.includes('longitude < -91') ? 0 : 1
+    calls[region]++
+    if (region === 1) return new Response(null, { status: 400 })
+    if (calls[region] === 1) return new Response(null, { status: 502 })
+    return Response.json({ features: [stationRow('KPAE')] })
+  })
+  const { data, time, partial } = await publicWeather('metar')
+  assert.deepEqual(calls, [2, 1])
+  assert.equal(partial, true)
+  const state = { time, partial, error: false, busy: false }
+  assert.equal(feedState(state, time), 'Partial')
+  assert.match(sourceText('metar', state, time), /Partial coverage/)
+  assert.deepEqual(Object.keys(data), ['KPAE'])
+  const wx = { ...emptyWx(), metar: data }
+  assert.equal(currentWeather(wx, { metar: state }, time).metar.KPAE.id, 'KPAE')
+  assert.deepEqual(currentWeather(wx, { metar: state }, time + 21 * 60000).metar, {})
+})
+test('A total METAR failure remains unavailable and a rate limit is not retried', async (t) => {
+  const { publicWeather } = await import('../app/pages/weather')
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++
+    return new Response(null, { status: 429 })
+  })
+  await assert.rejects(publicWeather('metar'), /No regional METAR coverage/)
+  assert.equal(calls, 2)
+})
+test('Station fallback binds to the requested public identifier, original report and airport position', async (t) => {
+  const { stationObservation } = await import('../app/pages/weather')
+  const controller = new AbortController()
+  const signal = controller.signal
+  const field = { id: 'KPAE', lat: 47.92, lon: -122.28 }
+  const other = stationRow('KSEA')
+  const fake = { attributes: { ...other.attributes, station_id: 'KPAE' } }
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const uri = new URL(url)
+    assert.equal(uri.hostname, 'mapservices.weather.noaa.gov')
+    assert.equal(uri.searchParams.get('where'), "station_id = 'KPAE'")
+    calls++
+    const features = calls === 1 ? [fake, other] : [stationRow('KPAE'), fake, other]
+    return Response.json({ features })
+  })
+  assert.equal(await stationObservation('MY PRIVATE FIX', signal), undefined)
+  assert.equal(calls, 0)
+  assert.equal(await stationObservation('KPAE', signal), undefined)
+  const metar = await stationObservation('KPAE', signal)
+  assert.ok(metar?.stationReceived)
+  const raw = { ...emptyWx(), metar: { KPAE: metar } }
+  const outage = { metar: { busy: false, error: true, time: 0 } }
+  const wx = currentWeather(raw, outage, metar.stationReceived)
+  assert.equal(obs(field, wx)?.id, 'KPAE')
+  assert.equal(obs({ ...field, lat: 43 }, wx), undefined)
+  assert.deepEqual(currentWeather(raw, outage, metar.stationReceived + 21 * 60000).metar, {})
+  controller.abort()
+  await assert.rejects(stationObservation('KPAE', signal), { name: 'AbortError' })
+  assert.equal(calls, 2)
+})

@@ -33,6 +33,7 @@ export const catColors: Record<Category, string> = {
   Unknown: '#6d7886',
 }
 export type Metar = Coord & {
+  stationReceived?: number
   id: string
   ms: number
   cat: Category
@@ -75,7 +76,7 @@ export type Weather = {
 }
 export type Product = keyof Weather
 export type Status = Partial<
-  Record<Product, { busy: boolean; error: boolean; time: number; failedAt?: number }>
+  Record<Product, { busy: boolean; error: boolean; time: number; failedAt?: number; partial?: boolean }>
 >
 export function emptyWx(): Weather {
   return {
@@ -435,7 +436,7 @@ export const readers = {
     return a.filter((x) => x.notam_id && x.description && !['AK', 'HI', 'GU', 'PR', 'VI'].includes(x.state))
   },
 }
-export async function requestWx<K extends Product>(key: K): Promise<{ data: Weather[K]; time: number }> {
+export async function requestWx<K extends Product>(key: K): Promise<{ data: Weather[K]; time: number; partial?: boolean }> {
   if(pages)return (await import('./pages/weather')).publicWeather(key)
   const response = await fetch('/api/briefing?product=' + key, { signal: AbortSignal.timeout(22000) })
   if (!response.ok) throw Error('Weather unavailable')

@@ -3,6 +3,7 @@ import { pages, localFeed } from './hosting'
 import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import {
   Catalog,
+  distance,
   type Coord,
   type NavPoint,
   type Airport,
@@ -15,7 +16,7 @@ import {
   type Leg,
   type SavedRoute,
 } from './core'
-import { type Status, type Weather, requestWx, emptyWx, type Product } from './weather'
+import { type Status, type Weather, requestWx, emptyWx, stationIds, type Product } from './weather'
 import type { AdvisoryFilters } from './gairmet'
 import { type View } from './basemap'
 export type Screen = 'map' | 'airports' | 'plates' | 'route' | 'weather' | 'saved'
@@ -156,8 +157,10 @@ export function useCatalog() {
 }
 import { optionalFeeds } from './imagery'
 type StationCheck = { id: string; status: 'loading'|'ready'|'error'; time?: number; taf?: Weather['taf'][string] }
-export function useWeather(layers: Filters, airport = '') {
+export function useWeather(layers: Filters, field?: Airport) {
+  const airport = field?.id || ''
   const [attempt, check] = useState(0)
+  const [observationAttempt, retryObservation] = useState(0)
   const [report, setReport] = useState<StationCheck>()
   // Only public station identifiers go to the NWS product index. Never send a
   // user waypoint, route, coordinates, or the text in the search field.
@@ -206,6 +209,7 @@ export function useWeather(layers: Filters, airport = '') {
       }
       if (pending.current.has(k)) continue
       pending.current.add(k)
+      if (pages && k === 'metar') retryObservation((n) => n + 1)
       if (key) waiting.current.unshift(k)
       else waiting.current.push(k)
       change((old) => ({
@@ -220,16 +224,16 @@ export function useWeather(layers: Filters, airport = '') {
       const k = waiting.current.shift()!
       fetching.current++
       requestWx(k)
-        .then(({ data, time }) => {
+        .then(({ data, time, partial }) => {
           if (!active.current) return
           setWx((old) => ({ ...old, [k]: data }))
-          change((old) => ({ ...old, [k]: { time, error: false, busy: false } }))
+          change((old) => ({ ...old, [k]: { time, error: false, busy: false, partial } }))
         })
         .catch(() => {
           if (!active.current) return
           change((old) => ({
             ...old,
-            [k]: { time: old[k]?.time || 0, error: true, failedAt: Date.now(), busy: false },
+            [k]: { ...old[k], time: old[k]?.time || 0, error: true, failedAt: Date.now(), busy: false },
           }))
         })
         .finally(() => {
@@ -263,11 +267,41 @@ export function useWeather(layers: Filters, airport = '') {
     for (const key of optionalFeeds) if (layers[key] && !enabled.current[key]) refresh(key)
     enabled.current = layers
   }, [layers, refresh])
+  // Start a small station query if the map feed is slow or incomplete.
+  // Changing the selected field cancels the previous station request.
+  const [stationMetar, setStationMetar] = useState<Weather['metar'][string]>()
+  const regional = status.metar
+  const station = pages && field ? stationIds(field).find((k) => /^K[A-Z0-9]{3}$/.test(k)) : undefined
+  const missing = !!station && !!(regional?.error || ((regional?.busy || regional?.partial) && !wx.metar[station]))
+  useEffect(() => {
+    if (!station || !missing) return
+    const stop = new AbortController()
+    const timer = setTimeout(() => {
+      import('./pages/weather')
+        .then(({ stationObservation }) => stationObservation(station, stop.signal))
+        .then((value) => {
+          if (value && !stop.signal.aborted) setStationMetar(value)
+        })
+        .catch(() => {
+          // Keep the visible regional warning. A failed station query
+          // never refreshes an older report's retrieval timestamp.
+        })
+    }, 1250)
+    return () => {
+      clearTimeout(timer)
+      stop.abort()
+    }
+  }, [station, missing, observationAttempt])
   const stationCheck = report?.id===id?report:undefined
   const taf=stationCheck?.taf
-  const combined = useMemo(()=>{
-    if(!taf||wx.taf[id]?.ms>taf.ms) return wx
-    return {...wx,taf:{...wx.taf,[id]:taf}}
-  },[id,wx,taf])
+  const combined = useMemo(() => {
+    let result = wx
+    if (taf && !(wx.taf[id]?.ms > taf.ms)) result = { ...result, taf: { ...wx.taf, [id]: taf } }
+    if (missing && field && station && stationMetar?.id === station &&
+        distance(field, stationMetar) < 5 && !(wx.metar[station]?.ms > stationMetar.ms)) {
+      result = { ...result, metar: { ...wx.metar, [station]: stationMetar } }
+    }
+    return result
+  }, [id, wx, taf, missing, field, station, stationMetar])
   return { wx: combined, status, refresh, stationCheck }
 }

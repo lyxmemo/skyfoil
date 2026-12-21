@@ -24,7 +24,7 @@ export function StatusButton({ m }: { m: Model }) {
     (k) =>
       !localFeed(k) &&
       (!optionalFeeds.some((name) => name === k) || m.layers[k as (typeof optionalFeeds)[number]]) &&
-      ['Cached', 'Unavailable', 'Out of date'].includes(feedState(m.status[k], m.now)),
+      ['Cached', 'Unavailable', 'Out of date', 'Partial'].includes(feedState(m.status[k], m.now)),
   ).length
   const warning =
     m.installation.status?.failures.length ||

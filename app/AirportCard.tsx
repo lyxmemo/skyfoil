@@ -127,6 +127,9 @@ export function FullWeather({ m, a, w, t, d }: { d: Details; m: Model; a: Airpor
         />
       </div>
       <Feed k="metar" m={m} always />
+      {w?.stationReceived && (
+        <p className="subtle">NOAA AWC · Station query · {w.id} · {zTime(w.stationReceived, true)}</p>
+      )}
       {w && m.prefs.deviceTime && <p className="subtle">Observed {clockText(w.ms, true)}</p>}
       {w && (
         <p className="subtle">

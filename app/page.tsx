@@ -267,7 +267,7 @@ export default function Page() {
   const { prefs, route, plans, favorites } = library
   const startChart = pages?'sectional':'aero'
   const [layers, applyLayers] = useState<Filters>(() => ({ ...layerDefaults(startChart), ...prefs.byChart?.[startChart], ...(pages?{tfr:false}:{}) }))
-  const { wx: rawWx, status, refresh, stationCheck } = useWeather(layers, airportOpen)
+  const { wx: rawWx, status, refresh, stationCheck } = useWeather(layers, selection?.type === 'airport' ? selection.p : undefined)
   const [health, reportHealth] = useState(clearHealth)
   const [chart, setChart] = useState<Chart>(startChart)
   const [lens, setLens] = useState<Coord | null>(null)

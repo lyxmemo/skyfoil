@@ -14,7 +14,7 @@ export function period(
   if (now < from || (issued != null && Number.isFinite(issued) && issued > now)) return 'Future'
   return 'Current'
 }
-export type FeedState = 'Loading' | 'Unavailable' | 'Cached' | 'Out of date' | 'Ready'
+export type FeedState = 'Loading' | 'Unavailable' | 'Cached' | 'Out of date' | 'Partial' | 'Ready'
 export const sourceNames: Record<Product, string> = {
   metar: 'METAR',
   taf: 'TAF',
@@ -32,7 +32,7 @@ export const sourceNames: Record<Product, string> = {
 export function feedState(s: Status[Product], now = Date.now()): FeedState {
   if (!s?.time) return s?.error ? 'Unavailable' : 'Loading'
   if (!Number.isFinite(s.time) || s.time > now + 60000 || now - s.time > 20 * 60000) return 'Out of date'
-  return s.error ? 'Cached' : 'Ready'
+  return s.error ? 'Cached' : s.partial ? 'Partial' : 'Ready'
 }
 export function sourceText(k: Product, s: Status[Product], now: number) {
   const state = feedState(s, now)
@@ -48,17 +48,24 @@ export function sourceText(k: Product, s: Status[Product], now: number) {
           : state === 'Cached'
             ? 'Cached · last success ' + stamp + failed
             : 'Retrieved ' + stamp
-  return sourceNames[k] + ' · ' + text
+  return sourceNames[k] + ' · ' + text + (s?.partial ? ' · Partial coverage' : '')
 }
 // Source cache age is a separate display guard. It does not extend or
 // shorten the published validity window printed on a report.
 export function currentWeather(raw: Weather, status: Status, now: number): Weather {
-  const usable = (k: Product) => ['Ready', 'Cached'].includes(feedState(status[k], now))
+  const usable = (k: Product) => ['Ready', 'Cached', 'Partial'].includes(feedState(status[k], now))
   const current = (z: Zone) => period(z, now) === 'Current'
+  const regionalReports = usable('metar')
   return {
-    metar: usable('metar')
-      ? Object.fromEntries(Object.entries(raw.metar).filter(([, r]) => !stale(r, now)))
-      : {},
+    metar: Object.fromEntries(
+      Object.entries(raw.metar).filter(([, r]) => {
+        const fresh =
+          r.stationReceived == null
+            ? regionalReports
+            : r.stationReceived <= now + 60000 && now - r.stationReceived <= 20 * 60000
+        return fresh && !stale(r, now)
+      }),
+    ),
     taf: Object.fromEntries(
       Object.entries(raw.taf).filter(([, r]) => {
         const fresh =

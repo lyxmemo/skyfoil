@@ -228,11 +228,12 @@ export function weatherEvidence(
   return (['metar', 'taf', 'notices', 'tfr'] as const).map((k) => {
     const weather = k === 'metar' || k === 'taf'
     if(localFeed(k))return { id:k, name:sourceNames[k], href:tfrLink, status:'Unchecked',detail:'Open the FAA map and verify current notices.', issue:true }
-    const station = k==='taf'&&t?.provider==='NWS'&&t.received
+    const station = k === 'metar' ? m?.stationReceived : k === 'taf' && t?.provider === 'NWS' && t.received
     const feed = station ? {time:station,busy:false,error:false} : feeds[k]
     const state = feedState(feed, now)
     const origin = feed?.time ? 'Retrieved ' + clockAt(feed.time) + '. ' : 'No successful retrieval. '
-    const head = (station?'NWS ':'') + sourceNames[k] + (weather && at ? ' · ' + at.id : '')
+    const provider = station ? (k === 'metar' ? 'NOAA AWC ' : 'NWS ') : ''
+    const head = provider + sourceNames[k] + (weather && at ? ' · ' + at.id : '')
     const record = k === 'metar' ? m : t
     const src = weather ? (at ? awcLink(record?.id || at.id) : publication.wx) : tfrLink
     let status = state === 'Ready' ? 'Check each issue' : (state as string)

@@ -27,12 +27,47 @@ function raw(v: unknown) {
   return typeof v === 'string' ? v.trim() : ''
 }
 
+// A gateway failure at the NOAA edge can be a visible 502 or a CORS
+// network error. Retry only transient failures, inside the original deadline.
 async function text(url: string, signal: AbortSignal) {
-  const r = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' })
-  if (!r.ok) throw Error('Source HTTP ' + r.status)
-  const data = await r.text()
-  if (!data || data.length > 12_000_000) throw Error('Invalid weather payload')
-  return data
+  const transient = [408, 500, 502, 503, 504]
+  for (let attempt = 0; ; attempt++) {
+    signal.throwIfAborted()
+    try {
+      const r = await fetch(url, {
+        signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
+      })
+      if (r.ok) {
+        const data = await r.text()
+        if (!data || data.length > 12_000_000) throw Error('Invalid weather payload')
+        return data
+      }
+      if (attempt >= 2 || !transient.includes(r.status) || r.headers.has('retry-after')) {
+        throw Error('Source HTTP ' + r.status)
+      }
+      await r.body?.cancel()
+    } catch (e) {
+      if (signal.aborted || attempt >= 2 || !(e instanceof TypeError)) throw e
+    }
+    await new Promise<void>((resolve, reject) => {
+      const abort = () => {
+        clearTimeout(timer)
+        reject(signal.reason)
+      }
+      const timer = setTimeout(
+        () => {
+          signal.removeEventListener('abort', abort)
+          resolve()
+        },
+        attempt ? 1100 : 380,
+      )
+      if (signal.aborted) abort()
+      else signal.addEventListener('abort', abort, { once: true })
+    })
+  }
 }
 
 async function records(id: number, fields: string, where: string, signal: AbortSignal) {
@@ -250,16 +285,38 @@ async function history(signal: AbortSignal) {
   return tags.flatMap((tag) => stormCache.get(tag) || [])
 }
 
-async function load(k: Product, signal: AbortSignal): Promise<Weather[Product]> {
-  if (k === 'metar') {
-    const regions = [
-      'latitude >= 20 AND latitude <= 53 AND longitude >= -132 AND longitude < -91',
-      'latitude >= 20 AND latitude <= 53 AND longitude >= -91 AND longitude <= -59',
-    ]
-    const rows = await Promise.all(regions.map((region) => records(42, metarFields, region, signal)))
-    if (rows.some((v) => !v.length)) throw Error('No regional METAR coverage')
-    return reports(rows.flat())
+async function regionalObservations(signal: AbortSignal) {
+  const regions = [
+    'latitude >= 20 AND latitude <= 53 AND longitude >= -132 AND longitude < -91',
+    'latitude >= 20 AND latitude <= 53 AND longitude >= -91 AND longitude <= -59',
+  ]
+  const replies = await Promise.allSettled(
+    regions.map(async (region) => reports(await records(42, metarFields, region, signal))),
+  )
+  const data: Weather['metar'] = {}
+  for (const reply of replies) {
+    if (reply.status === 'fulfilled') Object.assign(data, reply.value)
   }
+  if (!Object.keys(data).length) throw Error('No regional METAR coverage')
+  return { data, partial: replies.some((r) => r.status === 'rejected') }
+}
+
+// The directory supplies the station ID. Never put user-entered text or
+// coordinates into this request. The airport view also checks distance.
+export async function stationObservation(id: string, abort: AbortSignal) {
+  if (!/^K[A-Z0-9]{3}$/.test(id)) return
+  const signal = AbortSignal.any([abort, AbortSignal.timeout(12500)])
+  const list = await records(42, metarFields, "station_id = '" + id + "'", signal)
+  const rows = list.filter(({ attributes }) => {
+    const label = raw(attributes.raw_text).match(/^(?:(?:METAR|SPECI)\s+)?([A-Z0-9]{4})\s+\d{6}Z\b/)
+    return attributes.station_id === id && label?.[1] === id
+  })
+  if (!rows.length) return
+  const result = reports(rows)[id]
+  if (result) return { ...result, stationReceived: Date.now() }
+}
+
+async function load(k: Product, signal: AbortSignal): Promise<Weather[Product]> {
   if (k === 'taf') return forecasts(await records(51, tafFields, area, signal))
   if (k === 'tracks') return history(signal)
   if (k === 'pirep') return parsePireps(asCsv(await records(1, pirepFields, area, signal), pirepFields))
@@ -273,6 +330,10 @@ async function load(k: Product, signal: AbortSignal): Promise<Weather[Product]> 
 }
 export async function publicWeather<K extends Product>(k: K) {
   const signal = AbortSignal.timeout(22000)
+  if (k === 'metar') {
+    const { data, partial } = await regionalObservations(signal)
+    return { data: data as Weather[K], time: Date.now(), partial }
+  }
   const data = await load(k, signal)
   return { data: data as Weather[K], time: Date.now() }
 }

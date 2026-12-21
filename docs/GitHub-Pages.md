@@ -14,7 +14,7 @@
 
 ### Weather and restrictions
 
-The browser requests [NOAA aviation weather](https://mapservices.weather.noaa.gov/vector/rest/services/aviation/awc_aviation_weather/MapServer), radar, satellite, lightning and MRMS ProbSevere history directly. The advisory service can provide only one G-AIRMET forecast time. Check the full advisory. The bulk TAF layer is partial. Opening an airport with a K-prefixed four-character ID checks the [NWS text product index](https://www.weather.gov/documentation/services-web-api) for that station. An empty result cannot establish that a forecast or advisory does not exist. Weather and imagery can be unavailable or delayed.
+The browser requests [NOAA aviation weather](https://mapservices.weather.noaa.gov/vector/rest/services/aviation/awc_aviation_weather/MapServer), radar, satellite, lightning and MRMS ProbSevere history directly. The advisory service can provide only one G-AIRMET forecast time. Check the full advisory. The map requests METARs in two regions. If a region fails, available reports remain visible with a partial coverage warning. When needed, opening an airport also queries NOAA for that station. A successful station query does not clear the regional warning. The bulk TAF layer is partial. Opening an airport with a K-prefixed four-character ID checks the [NWS text product index](https://www.weather.gov/documentation/services-web-api) for that station. An empty result cannot establish that a forecast or advisory does not exist. Weather and imagery can be unavailable or delayed.
 
 Live TFR geometry and lists, configured NOTAM and broadcast providers, the SUA gateway and point GFS queries require [local server features](Study-sources.md). Use [FAA TFRs](https://tfr.faa.gov/tfr3/), [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/), [FAA SUA](https://sua.faa.gov/) and [Aviation Weather Center](https://aviationweather.gov/) to check the original sources. A blank overlay never establishes clearance.
 
@@ -54,6 +54,6 @@ The build copies only public chart assets, web files and licenses into `pages-di
 
 ## Publish and verify
 
-Publish the **contents** of `pages-dist/` from the root of the `gh-pages` branch. Keep `.nojekyll`. Use an isolated worktree for that branch and review the staged files before pushing. Keep the site under the [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). The app fetches individual chart tiles and regional blocks on demand.
+Publish the **contents** of `pages-dist/` from the root of the `gh-pages` branch. Keep `.nojekyll`. Retain the preceding release’s hashed scripts and styles during cache rollover so a cached page can still open its panels. Use an isolated worktree for that branch and review the staged files before pushing. Keep the site under the [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). The app fetches individual chart tiles and regional blocks on demand.
 
 After the Pages deployment succeeds, run `npm run verify:pages` against the public URL using the same local build. Check the root, a checkpoint link, a weather tab, a full sheet and a reviewed plate in a browser. Review the source dates again before replacing any chart package.

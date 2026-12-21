@@ -1,3 +1,4 @@
+import { pages, siteUrl } from './hosting'
 import { validPos, distance, bearing, type Coord } from './earth'
 export { validPos, RAD, earth, distance, bearing, geodesic, type Coord } from './earth'
 import { phaseModel } from './phaseModel'
@@ -220,7 +221,7 @@ export const defaultFilters: Filters = {
   tracks: false,
   temperature: false,
   spread: false,
-  tfr: true,
+  tfr: !pages,
   sigmet: false,
   airmet: false,
   pirep: false,
@@ -449,7 +450,7 @@ export function bundle<T>(key: string): Promise<T> {
   if (!files.has(key))
     files.set(
       key,
-      fetch('/aero/' + cycle.plateCycle + '/' + key + '.bin')
+      fetch(siteUrl('aero/') + cycle.plateCycle + '/' + key + '.bin')
         .then(async (r) => {
           if (!r.ok) throw Error(r.statusText)
           if (r.headers.get('Content-Type')?.includes('application/json')) return await r.json()

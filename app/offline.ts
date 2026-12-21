@@ -1,6 +1,6 @@
 import { planRegion, verifiedPlate } from './planView'
 import { cycle, cycleEnd, cycleStart } from './core'
-import { plateURL, validPlate, type PlateEntry } from './plateIndex'
+import { browserPlate, plateURL, validPlate, type PlateEntry } from './plateIndex'
 
 const cacheName = 'skyfoil-dtpp-1'
 export const docEvent = 'skyfoil-plate-cache'
@@ -16,13 +16,14 @@ export async function cacheIndex() {
   const out: { url: string; bytes: number; cycle: string; file: string }[] = []
   for (const key of await cache.keys()) {
     const uri = new URL(key.url)
+    const bundled = uri.pathname.match(/\/plates\/(\d{4})\/([A-Za-z0-9_-]+\.PDF)$/)
     const doc = await cache.match(key)
     if (doc)
       out.push({
         url: uri.pathname + uri.search,
         bytes: Number(doc.headers.get('Content-Length')),
-        cycle: uri.searchParams.get('cycle') || '',
-        file: uri.searchParams.get('file') || '',
+        cycle: uri.searchParams.get('cycle') || bundled?.[1] || '',
+        file: uri.searchParams.get('file') || bundled?.[2] || '',
       })
   }
   return out
@@ -67,6 +68,8 @@ async function cachedBytes(item: PlateEntry) {
 }
 export async function keepCopy(item: PlateEntry, data?: Uint8Array) {
   if (!available(item)) throw Error('Edition unavailable.')
+  if (browserPlate(item.plate[2], item.cycle))
+    throw Error('Use the FAA link to save a PDF, then open it in Docs.')
   if (!data) {
     const response = await fetch(readURL(item))
     if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/pdf'))

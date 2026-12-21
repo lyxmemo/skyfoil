@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { useEffect, useRef, useState } from 'react'
 import type { Catalog } from './core'
 import { queryRecords, type QueryState } from './noticeQuery'
@@ -20,6 +21,7 @@ export function useNoticeFeed(cat: Catalog, online = true) {
     pending.current = controller
     update((s) => ({ ...s, busy: true, error: '' }))
     try {
+      if (pages) throw Error('Check FAA NOTAM Search. Live provider queries require the local server.')
       if (!navigator.onLine) throw Error('Offline. Provider unavailable.')
       const scope = readScope(input)
       const response = await fetch('/api/study/notams', {

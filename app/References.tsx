@@ -1,3 +1,4 @@
+import {SheetImage} from './SheetImage'
 import {useMemo,useState} from 'react'
 import {ArrowUpRight, BookOpen, ChevronRight, Map, ScanSearch} from 'lucide-react'
 import { type Model } from './model'
@@ -47,7 +48,7 @@ export function Excerpt({m,location,glyph}:{m:Model,location:PaperLocation,glyph
   const open=glyph?{ed:location.ed,sheet:location.sheet,x:glyph.at[0],y:glyph.at[1]}:location
   return <button className="paper-excerpt" title="Open the complete chart" onClick={()=>m.original(open)}>
     <span className="clip">
-      {tiles.map(r=><img alt="" key={r.url} src={r.url} onError={()=>fail(true)}
+      {tiles.map(r=><SheetImage key={r.url} src={r.url} onError={()=>fail(true)}
         style={{left:(r.x-l)/size*100+'%',top:(r.y-t)/height*100+'%',width:r.w/size*100+'%',height:r.h/height*100+'%'}}/>)}
       {boxes.map(([cx,cy,bw,bh,angle],i)=><i key={i} style={{borderRadius:glyph?.code==='aid'&&glyph.arc?'50%':undefined,transform:'translate(-50%,-50%) rotate('+angle+'rad)',left:(cx-l)/size*100+'%',top:(cy-t)/height*100+'%',width:Math.min(95,(bw+8)/size*100)+'%',height:Math.min(95,(bh+8)/height*100)+'%'}}/>)}
       {missing&&<b>Source image unavailable</b>}
@@ -244,7 +245,7 @@ export function Around({m,center,selected,nav}:{m:Model,center:Coord,selected?:P
       center={center} more={data&&data.names.count>limit&&limit<100?more:undefined}/>
     <ReferenceGroup m={m} title="Obstacles · FAA DOF" rows={dof} count={(data?.dof.count||0)-(data?.dof.items.length||0)+dof.length}
       center={center} more={data&&data.dof.count>limit&&limit<100?more:undefined}/>
-    {!data&&<p>Checking local indexes…</p>}
+    {!data&&<p>Checking chart indexes…</p>}
     {!!data?.errors.length&&<p className="warn-inline">Some indexes could not be read.</p>}
     {data&&glyphs&&!marks.length&&!items.length&&!nearby.points.length&&!symbols.length&&!dof.length&&!names.length&&<p>No indexed records nearby. Check the original sheet.</p>}
     <p>Reference layers may include features absent from the chart. DOF snapshot · {mapSource.dof.date}.</p>

@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { framesFromDimension, readImagery } from './imagery'
 import type { StormFrame } from './stormHistory'
 import { parseGAirmets } from './gairmet'
@@ -49,7 +50,7 @@ export type Metar = Coord & {
   clouds: [string, number | null][]
   ceil: number | null
 }
-export type Taf = { location?: Coord; id: string; ms: number; from: number; to: number; raw: string }
+export type Taf = { provider?:'NWS'; received?:number; location?: Coord; id: string; ms: number; from: number; to: number; raw: string }
 export type Notice = {
   notam_id: string
   description: string
@@ -435,6 +436,7 @@ export const readers = {
   },
 }
 export async function requestWx<K extends Product>(key: K): Promise<{ data: Weather[K]; time: number }> {
+  if(pages)return (await import('./pages/weather')).publicWeather(key)
   const response = await fetch('/api/briefing?product=' + key, { signal: AbortSignal.timeout(22000) })
   if (!response.ok) throw Error('Weather unavailable')
   const data = readers[key](unpack(new Uint8Array(await response.arrayBuffer()))) as Weather[K]

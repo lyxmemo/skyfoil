@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { atlasEdition, type ChartPanel, type Sheet, sheetAt, sheetName } from './atlas'
 import { activityAt,isActivity } from './activities'
 import { type Pixel } from './basemap'
@@ -32,6 +33,11 @@ export function mapUrl(mode:'search'|'near'|'pixel'|'block'|'view'|'facility',qu
   return '/api/map/'+mode+'?'+params
 }
 export async function getMap(url:string,signal?:AbortSignal):Promise<LocalResults>{
+  if(pages) {
+    const {staticQuery}=await import('./pages/mapData')
+    signal?.throwIfAborted()
+    return staticQuery(new URL(url,location.origin),signal)
+  }
   const response=await fetch(url,{signal})
   if(!response.ok)throw Error('Local index unavailable')
   return response.json()

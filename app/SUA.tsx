@@ -11,6 +11,7 @@ const utc = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace('T',
 const fromTo = (from: number, to: number) => utc(from) + ' – ' + utc(to)
 import { publication } from './sourceEvidence'
 export const suaIndex = publication.sua
+import { pages } from './hosting'
 export function ScheduleDetails({ m, z }: { m: Model; z: Zone }) {
   const input = useRef<HTMLInputElement>(null)
   const data = m.schedule?.data
@@ -96,9 +97,11 @@ export function ScheduleDetails({ m, z }: { m: Model; z: Zone }) {
         </details>
       )}
       <div className="zone-actions">
-        <button className="inline-link" disabled={m.schedule?.busy} onClick={() => m.schedule.load()}>
-          {m.schedule?.busy ? 'Checking…' : 'Check SUA/GW'}
-        </button>
+        {!pages && (
+          <button className="inline-link" disabled={m.schedule?.busy} onClick={() => m.schedule.load()}>
+            {m.schedule?.busy ? 'Checking…' : 'Check SUA/GW'}
+          </button>
+        )}
         <button className="inline-link" onClick={() => input.current?.click()}>
           Open schedule file
         </button>

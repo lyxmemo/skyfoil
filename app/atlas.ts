@@ -1,3 +1,4 @@
+import {pages,siteUrl,staticChartVersion} from './hosting'
 import sheets from './atlas-index.json'
 import type { Coord } from './earth'
 import { sectional } from './SectionalOverview'
@@ -183,13 +184,14 @@ export function sheetAt(point: Coord, terminal: boolean) {
 }
 
 export const tileUrl = (sheet: Sheet, level: Level, i: number, ed = atlasEdition) =>
+  pages ? siteUrl('sheets/'+sheet.id+'/'+level+'-'+i+'-'+(level===1||ed==='2613'?'b':'a')+'.avif?v='+staticChartVersion)+(level===1&&ed==='2612'?'#2612':'') :
   '/api/atlas/' + ed + '/' + sheet.id + '/' + sheet.sources[ed].sha.slice(0, 12) +
   '/' + level + '/' + i + (level === 1 ? '.png' : '.webp')
 
 export type SheetTile = Pixel & { i: number; w: number; h: number; level: Level; url: string }
 export function pageTiles(sheet: Sheet, level: Level, [x1, y1, x2, y2]: Rect, ed = atlasEdition): SheetTile[] {
   const [width, height] = sheet.size
-  const edge = 512 * level
+  const edge = pages && level===1 ? 1024 : 512 * level
   const tiles: SheetTile[] = []
   for (let y = Math.max(0, Math.floor(y1 / edge) * edge); y < Math.min(y2, height); y += edge)
     for (let x = Math.max(0, Math.floor(x1 / edge) * edge); x < Math.min(x2, width); x += edge) {

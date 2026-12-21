@@ -1,3 +1,4 @@
+import { siteUrl } from './hosting'
 import { chartState } from './chartState'
 import { ChartTiles, hasChart } from './ChartTiles'
 export { chartUrl } from './ChartTiles'
@@ -84,7 +85,7 @@ async function template() {
 }
 async function vector(z: number, x: number, y: number, local: boolean) {
   const url = local
-    ? '/terrain/' + [z, x, y].join('-') + '.pbf'
+    ? siteUrl('terrain/') + [z, x, y].join('-') + '.pbf'
     : (await template()).replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y))
   const r = await fetch(url, { signal: AbortSignal.timeout(12000) })
   if (!r.ok) throw Error('Vector data missing')
@@ -104,7 +105,7 @@ function image(url: string, cors = false) {
 export function terrainURL(z: number, x: number, y: number, local = tileInBundle(z, x, y)) {
   if (z === 4 && x === 6 && y === 5) return
   return local
-    ? '/terrain/' + [z, x, y].join('-') + '.webp'
+    ? siteUrl('terrain/') + [z, x, y].join('-') + '.webp'
     : 'https://tiles.mapterhorn.com/' + z + '/' + x + '/' + y + '.webp'
 }
 export function dem(z: number, x: number, y: number, local: boolean) {

@@ -1,4 +1,4 @@
-Skyfoil local 1.2.0
+Skyfoil 1.3.0
 
 This file collects license notices for the runtime dependencies in the lockfile. See public/fonts/inter-LICENSE.txt for Inter and README.md for map and data credits.
 

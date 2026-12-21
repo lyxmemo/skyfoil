@@ -1,3 +1,4 @@
+import { pages, siteUrl } from './hosting'
 import { useEffect, useRef, useState } from 'react'
 import { charts, validPos, type Filters, type Chart, type Coord } from './core'
 import { linkParams } from './viewLink'
@@ -11,7 +12,7 @@ export function ViewLink({ m, level }: { m: Model; level: number | null }) {
   const usable = validPos(v.center)
   const camera = include && usable ? { lat: v.center.lat, lon: v.center.lon, zoom: v.zoom } : undefined
   const params = linkParams({ camera, chart: m.chart, layers: m.layers, level })
-  const url = location.origin + '/?' + params
+  const url = location.origin + siteUrl('?') + params
   return (
     <details className="transfer">
       <summary>Preview a view link</summary>
@@ -33,13 +34,16 @@ export function ViewLink({ m, level }: { m: Model; level: number | null }) {
       </label>
       <p>
         Coordinates can reveal a location. The link excludes device samples, personal waypoints, quotes, routes
-        and notes. Opens only on a computer running this local app.
+        and notes.{' '}
+        {pages
+          ? 'Anyone with this link can open the map view.'
+          : 'Opens only on a computer running this local app.'}
       </p>
       <p>Public layer keys · {params.get('layers') || 'none'}</p>
       <textarea
         readOnly
         className="field link-preview"
-        aria-label="Local view URL"
+        aria-label={pages ? 'Map view URL' : 'Local view URL'}
         rows={4}
         value={url}
         onFocus={(e) => e.target.select()}
@@ -50,7 +54,7 @@ export function ViewLink({ m, level }: { m: Model; level: number | null }) {
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(url)
-              hint('Copied local view link')
+              hint(pages ? 'Copied map link' : 'Copied local view link')
             } catch {
               hint('Select and copy the link manually.')
             }
@@ -59,7 +63,7 @@ export function ViewLink({ m, level }: { m: Model; level: number | null }) {
           Copy link
         </button>
         <a className="inline-link" href={url} target="_blank" rel="noreferrer">
-          Open locally
+          {pages ? 'Open map link' : 'Open locally'}
         </a>
       </div>
       <span role="status">{success}</span>

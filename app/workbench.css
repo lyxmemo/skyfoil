@@ -507,6 +507,11 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
+.faa-frame {
+  background: #fff;
+  border: 0;
+  width: 100%;
+}
 .pdf-frame.inverted canvas {
   filter: invert(1) hue-rotate(180deg);
 }

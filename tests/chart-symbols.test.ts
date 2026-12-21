@@ -1,6 +1,6 @@
-import test from 'node:test'
+import suite from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync,readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { gunzipSync } from 'node:zlib'
 import { queryMap } from '../map-api'
@@ -13,6 +13,9 @@ import { adjacentSegment, highlightBoxes } from '../app/chartRoutes'
 import { markSummary, referencePage } from '../app/marks'
 import { labelAt, mapUrl, printedTarget,resolveLabel } from '../app/chartLookup'
 
+// SQLite integration uses the optional offline pack. A public source checkout
+// has the registrations and chart catalogs, but no multi-gigabyte private install.
+const test=existsSync('local-charts/printed.sqlite')&&existsSync('local-charts/geography.sqlite')?suite:suite.skip
 const center={lat:46.898359,lon:-119.618989}
 const position={...center,sheet:'Seattle_SEC'}
 const local=(...args:Parameters<typeof mapUrl>)=>queryMap(new URL(mapUrl(...args),'http://localhost'))
@@ -378,4 +381,3 @@ test('adjacent private labels and black city names stay separate from airports',
     }
   }
 })
-

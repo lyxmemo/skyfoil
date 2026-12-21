@@ -1,3 +1,5 @@
+import { pages, siteUrl } from './hosting'
+import registrations from './registrations.json'
 import type { Plate } from './core'
 
 export const plateGroups: Record<string, string> = {
@@ -47,7 +49,21 @@ export type PlateEntry = {
 export function plateId(airport: string, file: string) {
   return 'plate/' + airport + '/' + file
 }
+export function packagedPlate(file: string, cycle: string) {
+  return (
+    Object.hasOwn(registrations, file) &&
+    Object.hasOwn(registrations[file as keyof typeof registrations].checked, cycle)
+  )
+}
+export function browserPlate(file: string, cycle: string) {
+  return pages && !packagedPlate(file, cycle)
+}
 export function plateURL(plate: Plate, cycle: string) {
+  if (pages) {
+    if (!/^\d{4}$/.test(cycle) || !/^[a-zA-Z0-9_-]{1,64}\.PDF$/.test(plate[2])) throw Error('Invalid plate')
+    if (browserPlate(plate[2], cycle)) return 'https://aeronav.faa.gov/d-tpp/' + cycle + '/' + plate[2]
+    return siteUrl('plates/' + cycle + '/' + plate[2])
+  }
   return '/api/plate?cycle=' + encodeURIComponent(cycle) + '&file=' + encodeURIComponent(plate[2])
 }
 export function validPlate(v: unknown): v is PlateEntry {

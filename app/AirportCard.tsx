@@ -69,6 +69,7 @@ import {
   awcLink,
 } from './weather'
 import { IconButton, Item, WxBadge, Conditions, Close, External, Loading, Mark, Tabs, AddButton } from './ui'
+import { pages } from './hosting'
 import { Feed } from './WeatherTools'
 import { feedState, period } from './freshness'
 import RunwayDiagram from './RunwayDiagram'
@@ -173,7 +174,14 @@ export function FullWeather({ m, a, w, t, d }: { d: Details; m: Model; a: Airpor
         <h3>TAF</h3>
         {t && <span className="subtle">Issued {zTime(t.ms, true)}</span>}
       </div>
-      <Feed k="taf" m={m} always />
+      {pages && m.stationCheck?.id===a.id ? (
+        <div className="feed-status" role="status">
+          <span>{other?.provider==='NWS'?'NWS · '+other.id+' · '+zTime(other.received!,true):other?'NOAA AWC · '+other.id:'NWS · '+a.id}
+            {m.stationCheck.status==='loading'?' · Checking…':m.stationCheck.status==='error'?' · Station check failed':!other?' · No current bulletin returned':''}
+          </span>
+          <button className="inline-link" disabled={m.stationCheck.status==='loading'} onClick={()=>m.refresh('taf')}>Refresh</button>
+        </div>
+      ) : <Feed k="taf" m={m} always />}
       {t ? (
         <>
           {t.to < m.now && <div className="advisory">Forecast period has ended.</div>}
@@ -192,6 +200,8 @@ export function FullWeather({ m, a, w, t, d }: { d: Details; m: Model; a: Airpor
             }
           />
         </>
+      ) : pages && !other ? (
+        <p className="muted">Forecast coverage is partial. Check Aviation Weather Center for {a.id}.</p>
       ) : feedState(m.status.taf, m.now) === 'Ready' && !other ? (
         <p className="muted">No TAF in the latest feed for {a.id}.</p>
       ) : null}

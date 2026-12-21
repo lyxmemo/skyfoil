@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { useSyncExternalStore } from 'react'
 import { RelayCredit } from './RelayCredit'
 import { type Airport, type Details, cycle } from './core'
@@ -53,13 +54,13 @@ export function BroadcastPanel({ m, a, d }: { m: Model; a: Airport; d: Details }
   const row = digital || voice || automated
   if (!row) return null
   const kind = digital ? 'D-ATIS' : voice ? 'Voice ATIS' : row[0].replace(/.*\b(AWOS|ASOS)/, '$1')
-  const pilot = (id === 'KSEA' && digital) || (id === 'KPAE' && voice)
+  const pilot = !pages && ((id === 'KSEA' && digital) || (id === 'KPAE' && voice))
   const cached = usable(state, m.now)
   const data = cached?.bulletin
   const error = offline ? 'Offline · provider unreachable' : cached?.error
   const freq = Number(row[1]) > 0 ? Number(row[1]).toFixed(3) + ' MHz' : 'Frequency unlisted'
   async function check(trial = false) {
-    if (memory.get(id)?.busy) return
+    if (pages || memory.get(id)?.busy) return
     // A request survives switching tabs. Other cards for this station
     // reuse its pending state instead of spending a second request.
     retain(id, { ...cached, busy: true })
@@ -139,6 +140,9 @@ export function BroadcastPanel({ m, a, d }: { m: Model; a: Airport; d: Details }
             {voice ? 'Voice service. Transcription coverage unconfirmed. ' : 'Digital broadcast. '}Confirm
             current information on frequency or with ATC.
           </p>
+        )}
+        {pages && (digital || voice) && (
+          <small>Frequency only. Live broadcast checks require a connected local server.</small>
         )}
         {pilot && (
           <>

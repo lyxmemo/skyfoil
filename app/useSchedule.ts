@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { useRef, useState } from 'react'
 import { readSchedule, type Schedule } from './reservations'
 
@@ -16,6 +17,7 @@ export function useSchedule() {
         if (file.size > 5e6) throw Error('Schedule exceeds 5 MB.')
         value = readSchedule(await file.text(), Date.now(), 'File')
       } else {
+        if (pages) throw Error('Open an authorized SUA/GW file or check FAA SUA.')
         if (!navigator.onLine) throw Error('Offline. Schedule could not be refreshed.')
         const r = await fetch('/api/study/sua', {
           headers: { 'X-Skyfoil-Study': '1' },

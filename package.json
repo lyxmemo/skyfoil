@@ -1,6 +1,6 @@
 {
   "name": "skyfoil-local",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,10 @@
     "start": "node runtime/server.js",
     "dev": "vite --host 127.0.0.1 --port 5386 --strictPort",
     "build": "tsc --project tsconfig.server.json && vite build && node scripts/compress.mjs",
+    "build:pages": "vite build --mode pages && node scripts/pack-pages.mjs",
     "test": "node --import tsx --test tests/*.test.ts",
+    "preview:pages": "vite preview --mode pages --host 127.0.0.1 --port 5392 --strictPort",
+    "verify:pages": "node --import tsx scripts/verify-pages.mjs",
     "verify:local": "node scripts/verify-local.mjs",
     "verify:data": "python3 tools/release.py verify",
     "check": "tsc --noEmit --noUnusedLocals --noUnusedParameters"

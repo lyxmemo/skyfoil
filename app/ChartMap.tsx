@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { pages } from './hosting'
 import { boundaryHit } from './boundaryHit'
 import { summaryId } from './airspace'
 import { routeHit, type Drop } from './legEdit'
@@ -374,7 +375,11 @@ export default function ChartMap(props: MapProps) {
         const init = state.current.initial
         const mobile = smallScreen()
         if (init) m.setView([init.lat, init.lon], init.zoom, { animate: false })
-        else {
+        else if(pages){
+          // Start with the 48 states before the directory resolves any deep link.
+          m.setView([38.9,-96],4,{animate:false})
+          go({type:'us'})
+        } else {
           const z = mobile ? 9.25 : w < 920 ? 9.5 : w > 1500 || h > 965 ? 10.25 : 9.75
           const center = { lat: 37.635, lon: -122.235 }
           const delta = mapOffset(h)

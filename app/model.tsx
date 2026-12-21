@@ -1,5 +1,6 @@
 'use client'
-import { useRef, useState, useEffect, useCallback } from 'react'
+import { pages, localFeed } from './hosting'
+import { useRef, useState, useEffect, useCallback, useMemo } from 'react'
 import {
   Catalog,
   type Coord,
@@ -53,6 +54,7 @@ export type Model = {
   loadTfr: (id: string) => void
   wx: Weather
   rawWx: Weather
+  stationCheck?: StationCheck
   currentWx: Weather
   advisoryFilters: AdvisoryFilters
   setAdvisoryFilters: (filters: AdvisoryFilters) => void
@@ -153,7 +155,28 @@ export function useCatalog() {
   return { cat, rev, errors, retry: () => retry((n) => n + 1) }
 }
 import { optionalFeeds } from './imagery'
-export function useWeather(layers: Filters) {
+type StationCheck = { id: string; status: 'loading'|'ready'|'error'; time?: number; taf?: Weather['taf'][string] }
+export function useWeather(layers: Filters, airport = '') {
+  const [attempt, check] = useState(0)
+  const [report, setReport] = useState<StationCheck>()
+  // Only public station identifiers go to the NWS product index. Never send a
+  // user waypoint, route, coordinates, or the text in the search field.
+  const id = pages && /^K[A-Z0-9]{3}$/.test(airport) ? airport : ''
+  useEffect(() => {
+    if (!id) return
+    const stop = new AbortController()
+    setReport(old=>({id,status:'loading',taf:old?.id===id?old.taf:undefined}))
+    const timer=setTimeout(()=>{
+      import('./pages/weather').then(({stationForecast})=>stationForecast(id,stop.signal)).then(taf=>{
+        if(stop.signal.aborted) return
+        const time=Date.now()
+        setReport({id,status:'ready',time,taf:taf?{...taf,received:time}:undefined})
+      }).catch(()=>{
+        if(!stop.signal.aborted)setReport(old=>({id,status:'error',taf:old?.id===id?old.taf:undefined}))
+      })
+    },150)
+    return ()=>{clearTimeout(timer);stop.abort()}
+  },[id,attempt])
   const enabled = useRef(layers)
   const [wx, setWx] = useState<Weather>(emptyWx)
   const [status, change] = useState<Status>({})
@@ -162,6 +185,7 @@ export function useWeather(layers: Filters) {
   const waiting = useRef<Product[]>([])
   const fetching = useRef(0)
   const refresh = useCallback((key?: Product) => {
+    if(pages&&(!key||key==='taf'))check(n=>n+1)
     const products: Product[] = key
       ? [key]
       : [
@@ -176,6 +200,10 @@ export function useWeather(layers: Filters) {
           ...optionalFeeds.filter((k) => enabled.current[k]),
         ]
     for (const k of products) {
+      if (localFeed(k)) {
+        change(old=>old[k]?old:{...old,[k]:{time:0,busy:false,error:true}})
+        continue
+      }
       if (pending.current.has(k)) continue
       pending.current.add(k)
       if (key) waiting.current.unshift(k)
@@ -235,5 +263,11 @@ export function useWeather(layers: Filters) {
     for (const key of optionalFeeds) if (layers[key] && !enabled.current[key]) refresh(key)
     enabled.current = layers
   }, [layers, refresh])
-  return { wx, status, refresh }
+  const stationCheck = report?.id===id?report:undefined
+  const taf=stationCheck?.taf
+  const combined = useMemo(()=>{
+    if(!taf||wx.taf[id]?.ms>taf.ms) return wx
+    return {...wx,taf:{...wx.taf,[id]:taf}}
+  },[id,wx,taf])
+  return { wx: combined, status, refresh, stationCheck }
 }

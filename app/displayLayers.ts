@@ -1,3 +1,4 @@
+import {localFeed} from './hosting'
 import { type Chart, type Filters, type OverlayKey } from './core'
 export const densityOptions = ['Sparse', 'Standard', 'Detailed'] as const
 export type Density = (typeof densityOptions)[number]
@@ -54,7 +55,7 @@ const titles: Record<OverlayKey, string> = {
   points: 'User points',
 }
 export function describeLayers(l: Filters, chart: Chart, z: number, d?: Density) {
-  const enabled = Object.keys(titles).filter((k) => l[k as OverlayKey]) as OverlayKey[]
+  const enabled = Object.keys(titles).filter((k) => !localFeed(k)&&l[k as OverlayKey]) as OverlayKey[]
   const scaled: OverlayKey[] = [],
     names: OverlayKey[] = [],
     manual: OverlayKey[] = []

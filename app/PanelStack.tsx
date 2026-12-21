@@ -18,7 +18,7 @@ export class PaneLoader extends Component<{ children: ReactNode; close?: () => v
       return (
         <div className="load-error" role="alert">
           <b>Panel unavailable</b>
-          <p>Check the local server. Save or export open work before reloading this page.</p>
+          <p>Check your connection. Save or export open work before reloading this page.</p>
           {this.props.close && (
             <button className="secondary" onClick={this.props.close}>
               Close

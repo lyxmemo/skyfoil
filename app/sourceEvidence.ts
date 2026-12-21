@@ -1,3 +1,4 @@
+import { localFeed,pages } from './hosting'
 import { type Chart, type Airport, charts, cycle, notams, tfrLink } from './core'
 import { chartState, type Health } from './chartState'
 import { sectional } from './SectionalOverview'
@@ -85,13 +86,13 @@ export function mapEvidence(
     const state = editionState(sectional, now, clock)
     rows.push({
       id: 'local',
-      name: health.native ? 'Local FAA VFR charts' : 'Local VFR mosaic',
+      name: pages?(health.native?'FAA VFR · web copy':'VFR mosaic'):health.native ? 'Local FAA VFR charts' : 'Local VFR mosaic',
       href: publication.vfr,
       status: state + (m.mixed ? ' · mixed' : ''),
       detail:
         'FAA edition · ' +
         dateRange(sectional) +
-        (health.native ? '. 37 sectionals and 31 terminal area charts. Local GeoTIFFs and scaled previews.' : '. Local crop of 37 sectionals. Publication time unavailable.'),
+        (pages?'. 37 sectionals and 31 terminal area charts. Web compression can affect fine print. Check the FAA source.':health.native ? '. 37 sectionals and 31 terminal area charts. Local GeoTIFFs and scaled previews.' : '. Local crop of 37 sectionals. Publication time unavailable.'),
       issue: state !== 'Within dates' || m.mixed,
     })
   }
@@ -117,8 +118,8 @@ export function mapEvidence(
   if (charts[m.shown].server && !m.local) addOnline(m.shown)
   if (lens && vfr && health.native) {
     const state = editionState(sectional, now, clock)
-    rows.push({ id: 'lens', name: 'Lens · local FAA VFR', href: publication.vfr, status: state,
-      detail: 'Native chart pixels · ' + dateRange(sectional), issue: state !== 'Within dates' })
+    rows.push({ id: 'lens', name: pages?'Lens · FAA VFR web copy':'Lens · local FAA VFR', href: publication.vfr, status: state,
+      detail: (pages?'Compressed chart · ':'Native chart pixels · ') + dateRange(sectional), issue: state !== 'Within dates' })
   } else if (lens && charts[selected].server)
     addOnline(
       m.shown === 'aero' ? (selected === 'terminal' && zoom < 9.5 ? 'sectional' : selected) : m.shown,
@@ -226,10 +227,12 @@ export function weatherEvidence(
     t = at && (forecastAt(at, wx, now) || forecastAt(at, wx))
   return (['metar', 'taf', 'notices', 'tfr'] as const).map((k) => {
     const weather = k === 'metar' || k === 'taf'
-    const feed = feeds[k]
+    if(localFeed(k))return { id:k, name:sourceNames[k], href:tfrLink, status:'Unchecked',detail:'Open the FAA map and verify current notices.', issue:true }
+    const station = k==='taf'&&t?.provider==='NWS'&&t.received
+    const feed = station ? {time:station,busy:false,error:false} : feeds[k]
     const state = feedState(feed, now)
     const origin = feed?.time ? 'Retrieved ' + clockAt(feed.time) + '. ' : 'No successful retrieval. '
-    const head = sourceNames[k] + (weather && at ? ' · ' + at.id : '')
+    const head = (station?'NWS ':'') + sourceNames[k] + (weather && at ? ' · ' + at.id : '')
     const record = k === 'metar' ? m : t
     const src = weather ? (at ? awcLink(record?.id || at.id) : publication.wx) : tfrLink
     let status = state === 'Ready' ? 'Check each issue' : (state as string)

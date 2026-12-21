@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Model } from './model'
 import type { ObstacleSet } from './obstacles'
@@ -57,6 +58,12 @@ export function useTerrainStudy(m: Model) {
     pending.current = cancel
     report({ id: key })
     try {
+      if (pages) {
+        const { areaObstacles } = await import('./pages/mapData')
+        const data = await areaObstacles({ points, width }, cancel.signal)
+        if (!cancel.signal.aborted) report({ id: key, data })
+        return
+      }
       const response = await fetch('/api/study/obstacles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Skyfoil-Study': '1' },

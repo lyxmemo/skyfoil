@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { type PlateEntry, plateId, plateURL } from './plateIndex'
+import { browserPlate, type PlateEntry, plateId, plateURL } from './plateIndex'
 import { cycleStart, cycleEnd, cycle, plateLink } from './core'
 import { type Model } from './model'
 import { IconButton, Close, Loading } from './ui'
@@ -177,6 +177,7 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
     }
   }
   const file = item ? plateURL(item.plate, item.cycle) : doc!.digest
+  const external = !!item && browserPlate(item.plate[2], item.cycle)
   const words = query.trim().toUpperCase()
   const matches = words ? text.flatMap((line, i) => (line.includes(words) ? [i + 1] : [])) : []
   function open(i: number) {
@@ -202,6 +203,7 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
     }
   }, [])
   useEffect(() => {
+    if (external) return
     let active = true
     stamp('checking')
     fail(false)
@@ -240,7 +242,7 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
       active = false
       void task?.destroy().catch(() => {})
     }
-  }, [file, liveAtOpen, attempt])
+  }, [file, liveAtOpen, attempt, external])
   const find = !!words
   useEffect(() => {
     if (!pdf || !find || text.length) return
@@ -403,48 +405,59 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
       )}
       {valid && (
         <div className="pdf-tools">
-          <IconButton
-            icon={ChevronLeft}
-            title="Previous page"
-            disabled={page <= 1 || !pdf}
-            click={() => open(page - 1)}
-          />
-          <select aria-label="PDF page" disabled={!pdf} value={page} onChange={(e) => open(+e.target.value)}>
-            {pdf &&
-              Array.from({ length: pdf.numPages }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  {bookmarks.includes(i + 1) ? '★ ' : ''}
-                  {i + 1} / {pdf.numPages}
-                </option>
-              ))}
-          </select>
-          <IconButton
-            icon={ChevronRight}
-            title="Next page"
-            disabled={!pdf || page >= pdf.numPages}
-            click={() => open(page + 1)}
-          />
-          <IconButton
-            icon={ZoomOut}
-            disabled={zoom <= 0.5}
-            title="Zoom out"
-            click={() => scale(Math.max(0.5, zoom / 1.3))}
-          />
-          <span>{Math.round(zoom * 100)}%</span>
-          <IconButton
-            icon={ZoomIn}
-            disabled={zoom >= 6}
-            title="Zoom in"
-            click={() => scale(Math.min(6, zoom * 1.3))}
-          />
-          <IconButton icon={Maximize} title={item ? 'Fit chart' : 'Fit page'} click={() => scale(1)} />
-          <IconButton icon={RotateCw} title="Rotate 90 degrees" click={() => angle((rotate + 90) % 360)} />
-          <IconButton
-            icon={Moon}
-            active={night}
-            title={item ? 'Invert plate colors' : 'Invert document colors'}
-            click={() => invert(!night)}
-          />
+          {external ? (
+            <span>FAA PDF · Use the browser viewer, or open the FAA link to save a copy for Docs.</span>
+          ) : (
+            <>
+              <IconButton
+                icon={ChevronLeft}
+                title="Previous page"
+                disabled={page <= 1 || !pdf}
+                click={() => open(page - 1)}
+              />
+              <select
+                aria-label="PDF page"
+                disabled={!pdf}
+                value={page}
+                onChange={(e) => open(+e.target.value)}
+              >
+                {pdf &&
+                  Array.from({ length: pdf.numPages }, (_, i) => (
+                    <option key={i} value={i + 1}>
+                      {bookmarks.includes(i + 1) ? '★ ' : ''}
+                      {i + 1} / {pdf.numPages}
+                    </option>
+                  ))}
+              </select>
+              <IconButton
+                icon={ChevronRight}
+                title="Next page"
+                disabled={!pdf || page >= pdf.numPages}
+                click={() => open(page + 1)}
+              />
+              <IconButton
+                icon={ZoomOut}
+                disabled={zoom <= 0.5}
+                title="Zoom out"
+                click={() => scale(Math.max(0.5, zoom / 1.3))}
+              />
+              <span>{Math.round(zoom * 100)}%</span>
+              <IconButton
+                icon={ZoomIn}
+                disabled={zoom >= 6}
+                title="Zoom in"
+                click={() => scale(Math.min(6, zoom * 1.3))}
+              />
+              <IconButton icon={Maximize} title={item ? 'Fit chart' : 'Fit page'} click={() => scale(1)} />
+              <IconButton icon={RotateCw} title="Rotate 90 degrees" click={() => angle((rotate + 90) % 360)} />
+              <IconButton
+                icon={Moon}
+                active={night}
+                title={item ? 'Invert plate colors' : 'Invert document colors'}
+                click={() => invert(!night)}
+              />
+            </>
+          )}
           {chart && (
             <IconButton
               icon={chart.bound ? BookmarkCheck : Bookmark}
@@ -453,18 +466,20 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
               click={() => update({ bound: !chart.bound })}
             />
           )}
-          <IconButton
-            icon={Star}
-            active={bookmarks.includes(page)}
-            title="Bookmark this page"
-            click={() =>
-              update({
-                bookmarks: bookmarks.includes(page)
-                  ? bookmarks.filter((n) => n !== page)
-                  : [...bookmarks, page],
-              })
-            }
-          />
+          {!external && (
+            <IconButton
+              icon={Star}
+              active={bookmarks.includes(page)}
+              title="Bookmark this page"
+              click={() =>
+                update({
+                  bookmarks: bookmarks.includes(page)
+                    ? bookmarks.filter((n) => n !== page)
+                    : [...bookmarks, page],
+                })
+              }
+            />
+          )}
           <IconButton
             icon={NotebookPen}
             active={editor}
@@ -476,21 +491,23 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
           />
           {item && (
             <>
-              <button
-                className="inline-link"
-                type="button"
-                disabled={!pdf || !!reason || placing}
-                title={reason || 'Cropped plan view only · hides position'}
-                onClick={place}
-              >
-                {placing
-                  ? 'Aligning…'
-                  : reason
-                    ? reason === 'Checking PDF…'
-                      ? reason
-                      : 'Read only · ' + reason
-                    : 'Overlay on map'}
-              </button>
+              {!external && (
+                <button
+                  className="inline-link"
+                  type="button"
+                  disabled={!pdf || !!reason || placing}
+                  title={reason || 'Cropped plan view only · hides position'}
+                  onClick={place}
+                >
+                  {placing
+                    ? 'Aligning…'
+                    : reason
+                      ? reason === 'Checking PDF…'
+                        ? reason
+                        : 'Read only · ' + reason
+                      : 'Overlay on map'}
+                </button>
+              )}
               <button
                 className="inline-link"
                 aria-expanded={references}
@@ -503,17 +520,19 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
               </button>
             </>
           )}
-          <input
-            type="search"
-            placeholder="Find PDF text"
-            aria-label="Find PDF text"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && matches.length) open(matches.find((n) => n > page) || matches[0])
-            }}
-          />
-          {item && (
+          {!external && (
+            <input
+              type="search"
+              placeholder="Find PDF text"
+              aria-label="Find PDF text"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && matches.length) open(matches.find((n) => n > page) || matches[0])
+              }}
+            />
+          )}
+          {item && !external && (
             <button className="inline-link" disabled={!pdf || saving} onClick={cache}>
               {saving ? 'Working…' : local ? 'Remove local PDF · ' + asSize(local) : 'Save offline'}
             </button>
@@ -652,7 +671,11 @@ export default function PlateViewer({ m, item: entry }: { m: Model; item: PlateE
           {m.library.unavailable && <p className="warn-inline">Session only. Export a backup in Saved.</p>}
         </section>
       )}
-      {failed && !valid ? (
+      {external ? (
+        valid ? (
+          <iframe className="pdf-frame faa-frame" title={title} src={file} referrerPolicy="no-referrer" />
+        ) : null
+      ) : failed && !valid ? (
         <p className="pdf-warning">A verified archived copy is unavailable on this device.</p>
       ) : failed ? (
         <div className="pdf-warning" role="alert">

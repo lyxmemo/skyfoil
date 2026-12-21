@@ -235,7 +235,7 @@ export async function readTrialDatis(send: typeof fetch = fetch): Promise<Bullet
   const init = await invoke(1, 'initialize', {
     protocolVersion,
     capabilities: {},
-    clientInfo: { name: 'skyfoil-local-study', version: '1.2.0' },
+    clientInfo: { name: 'skyfoil-local-study', version: '1.3.0' },
   })
   if (init?.protocolVersion !== protocolVersion || init.serverInfo?.name !== 'atis-relay')
     throw Error('Service changed')

@@ -1,4 +1,5 @@
 'use client'
+import { SheetImage } from './SheetImage'
 import { pageTiles, sheetAt, pixelScale } from './atlas'
 import { locationFor } from './paper'
 import { MapSources } from './SourceReview'
@@ -107,7 +108,7 @@ function LensImage({
       role="img"
       aria-label={'Magnified ' + charts[chart].name + ' at ' + coords(point, 3, dms)}
     >
-      {tiles.map(({ url, ...style }) => (
+      {tiles.map(({ url, ...style }) => native?<SheetImage key={url} src={url} style={style} onError={()=>fail(old=>new Set(old).add(url))}/>:(
         <img
           key={url}
           alt=""

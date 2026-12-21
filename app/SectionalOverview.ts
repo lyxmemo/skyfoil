@@ -1,3 +1,4 @@
+import { siteUrl } from './hosting'
 import editions from './sectional.json'
 import type { Chart } from './core'
 
@@ -22,5 +23,5 @@ export function overviewLevel(zoom: number, ratio: number) {
 }
 
 export function overviewUrl(z: number, x: number, y: number) {
-  return '/sectional/' + sectional.effective + '/' + [z, x, y].join('-') + '.webp'
+  return siteUrl('sectional/') + sectional.effective + '/' + [z, x, y].join('-') + '.webp'
 }

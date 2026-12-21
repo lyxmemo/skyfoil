@@ -1,6 +1,7 @@
 'use client'
 import { useProfileCursor } from './useProfileCursor'
 import { phaseInfo, activeUnits, type PhaseEvent } from './performance'
+import { localFeed,pages } from './hosting'
 import { useNoticeFeed } from './useNoticeFeed'
 import { useSchedule } from './useSchedule'
 import { labelPoint, zoneBounds } from './airspace'
@@ -8,7 +9,7 @@ import { zoneKey } from './intersections'
 import { titled, mapKey } from './keyboard'
 import { kmPerNm, rangeText } from './units'
 import { regionBounds, canPlace, overlayReason, cropExtent, type PlanView } from './planView'
-import { layersFor, clearHealth } from './chartState'
+import { layerDefaults,layersFor, clearHealth } from './chartState'
 import { RadarStrip, ImageryControls } from './ImageryControls'
 import { imageProducts, timedLayers, pickedTime, type ImageTimes } from './imagery'
 import { StatusButton } from './StatusTools'
@@ -263,10 +264,11 @@ export default function Page() {
   const noticeFeed = useNoticeFeed(cat, online)
   const library = useLibrary()
   const { prefs, route, plans, favorites } = library
-  const [layers, applyLayers] = useState<Filters>(() => ({ ...defaultFilters, ...prefs.byChart?.aero }))
-  const { wx: rawWx, status, refresh } = useWeather(layers)
+  const startChart = pages?'sectional':'aero'
+  const [layers, applyLayers] = useState<Filters>(() => ({ ...layerDefaults(startChart), ...prefs.byChart?.[startChart], ...(pages?{tfr:false}:{}) }))
+  const { wx: rawWx, status, refresh, stationCheck } = useWeather(layers, airportOpen)
   const [health, reportHealth] = useState(clearHealth)
-  const [chart, setChart] = useState<Chart>('aero')
+  const [chart, setChart] = useState<Chart>(startChart)
   const [lens, setLens] = useState<Coord | null>(null)
   const [loadingChart, setLoadingChart] = useState(false)
   const [measure, setMeasure] = useState<MeasurePoint[]>([])
@@ -310,7 +312,7 @@ export default function Page() {
   const [tfrDetails, changeTfr] = useState<TfrStore>({})
   const tfrPending = useRef(new Set<string>())
   function loadTfr(id: string) {
-    if (tfrPending.current.has(id)) return
+    if (localFeed('tfr') || tfrPending.current.has(id)) return
     const mod = rawWx.notices.find((n) => n.notam_id === id)?.mod_abs_time || ''
     tfrPending.current.add(id)
     changeTfr((old) => ({ ...old, [id]: { ...old[id], busy: true } }))
@@ -411,6 +413,8 @@ export default function Page() {
     } else if (!target && !base && !routeError(rs, 1)) {
       setScreen('route')
       fit(rs.pts)
+    } else if(pages&&!target) {
+      port.current.go({type:'us'})
     } else if (airport) {
       const tab = ['Weather', 'Charts', 'Runways', 'Freqs', 'Overview', 'Field'].find(
         (k) => k.toLowerCase() === params.get('tab')?.toLowerCase(),
@@ -973,6 +977,7 @@ export default function Page() {
     tfrDetails,
     loadTfr,
     rawWx,
+    stationCheck,
     currentWx,
     advisoryFilters,
     setAdvisoryFilters,
@@ -1139,7 +1144,7 @@ export default function Page() {
     ['tfr', 'pirep', 'sigmet', 'airmet', ...timedLayers, 'wx', 'wind', 'temperature', 'spread'] as const
   ).filter(
     (k) =>
-      layers[k] &&
+      layers[k] && !localFeed(k) &&
       status[k === 'wx' || k === 'wind' || k === 'temperature' || k === 'spread' ? 'metar' : k]?.error,
   )
   return (

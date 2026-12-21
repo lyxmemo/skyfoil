@@ -1,8 +1,10 @@
+import { pages as hosted,siteUrl } from './hosting'
 import { useEffect,useRef,useState } from 'react'
 import { ChevronLeft,ChevronRight,ExternalLink,Minus,Plus,Search } from 'lucide-react'
 import terms from './guide-terms.json'
 
-const guide='/api/atlas/cug-complete_20260709.pdf'
+const guide=hosted ? siteUrl('charts/guide-vfr.pdf') : '/api/atlas/cug-complete_20260709.pdf'
+const sourceGuide=hosted?'https://aeronav.faa.gov/user_guide/cug-complete_20260709.pdf':guide
 const subjects:Record<number,string>={
   10:'Reading the terrain',11:'Tints, contours & obstacles',12:'Maximum elevation figures',13:'MEF examples & terrain',
   14:'Radio aids & airport types',15:'Airport symbols & lighting',16:'Traffic patterns & classes',17:'Surface areas & special use',
@@ -28,7 +30,7 @@ export function GuidePages({initial,onPage}:{initial:number,onPage:(n:number)=>v
   const [query,set]=useState('')
   const [zoom,scale]=useState(1)
   const [pdf,loaded]=useState<import('pdfjs-dist').PDFDocumentProxy>()
-  const [status,statusText]=useState('Opening local FAA guide…')
+  const [status,statusText]=useState('Opening FAA guide…')
   const canvas=useRef<HTMLDivElement>(null)
   const active=useRef<HTMLButtonElement>(null)
   const q=query.toLowerCase().trim().split(/\s+/).filter(Boolean)
@@ -45,7 +47,7 @@ export function GuidePages({initial,onPage}:{initial:number,onPage:(n:number)=>v
       job=api.getDocument({url:guide,disableAutoFetch:true,disableStream:true,rangeChunkSize:262144})
       const reader=await job.promise
       if(!disposed)loaded(reader)
-    }).catch(()=>{if(!disposed)statusText('The local guide could not be read. Open the source PDF.')})
+    }).catch(()=>{if(!disposed)statusText('The FAA guide could not be read. Open the source PDF.')})
     return ()=>{disposed=true;void job?.destroy()}
   },[])
   useEffect(()=>{
@@ -84,7 +86,7 @@ export function GuidePages({initial,onPage}:{initial:number,onPage:(n:number)=>v
             onClick={()=>go(p)}><span>{p}</span>{subjects[p]}</button>)}
         {!list.length&&<p>No matches. Try “airport”, “flag” or “obstacle”.</p>}
       </div>
-      <div className="guide-caption">FAA Chart Users’ Guide<br/>9 July 2026 · Local copy</div>
+      <div className="guide-caption">FAA Chart Users’ Guide<br/>9 July 2026 · VFR section</div>
     </aside>
     <section>
       <div className="paper-tools">
@@ -94,7 +96,7 @@ export function GuidePages({initial,onPage}:{initial:number,onPage:(n:number)=>v
         <button aria-label="Zoom out" disabled={zoom<=.75} onClick={()=>scale(z=>Math.max(.75,z-.25))}><Minus/></button>
         <button className="paper-pct" title="Fit width" onClick={()=>scale(1)}>{Math.round(zoom*100)}%</button>
         <button aria-label="Zoom in" disabled={zoom>=3.5} onClick={()=>scale(z=>Math.min(3.5,z+.25))}><Plus/></button>
-        <a href={guide+'#page='+page} title="Open full local PDF" target="_blank" rel="noreferrer"><ExternalLink/> <span>Full PDF</span></a>
+        <a href={sourceGuide+'#page='+page} title={hosted?"Open full FAA guide":"Open full local PDF"} target="_blank" rel="noreferrer"><ExternalLink/> <span>Full PDF</span></a>
       </div>
       <div ref={canvas} className="guide-paper"/>
       {!!status&&<span className="paper-loading" role="status">{status}</span>}

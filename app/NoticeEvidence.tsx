@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { memo, useMemo, useState, type ReactNode } from 'react'
 import { type Airport, type Plate, notams } from './core'
 import { type Model } from './model'
@@ -70,6 +71,19 @@ export function NoticeQuery({ m, scope }: { m: Model; scope: NoticeScope }) {
         : [],
     [data, current, history],
   )
+  if (pages)
+    return (
+      <div className="notice-query">
+        <p className="warn-inline">
+          Live NOTAMs unchecked · Use the FAA search for the full route and time window.
+        </p>
+        <p>{queryDescription(scope)}</p>
+        <a className="inline-link" href={notams} target="_blank" rel="noreferrer">
+          FAA NOTAM Search ↗
+        </a>
+        <p>Only your own notebook entries appear here. Provider connections require the local server.</p>
+      </div>
+    )
   return (
     <div className="notice-query">
       <p role="status" className={complete ? '' : 'warn-inline'}>

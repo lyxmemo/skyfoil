@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { useState } from 'react'
 import { activeUnits, navlog, numeric } from './performance'
 import { coords, deg, distance, duration, zTime, type Coord } from './core'
@@ -130,6 +131,19 @@ function Comparison({ m, profile, level }: { m: Model; profile: GridProfile; lev
 }
 
 export default function Aloft({ m, p }: { m: Model; p: Coord }) {
+  if (pages)
+    return (
+      <section className="wind-profile">
+        <h3>Winds &amp; temperatures aloft</h3>
+        <p>
+          Grid sampling requires the local Skyfoil server. Open Aviation Weather Center for current products.
+        </p>
+        <External href="https://aviationweather.gov/gfa/">Open NOAA Graphical Forecasts</External>
+      </section>
+    )
+  return <LocalAloft m={m} p={p} />
+}
+function LocalAloft({ m, p }: { m: Model; p: Coord }) {
   const times = gridTimes(m.now)
   const [time, setTime] = useState(times[0]),
     [pressure, select] = useState(850)

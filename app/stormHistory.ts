@@ -66,8 +66,11 @@ export function reduceStorms(s: string, expected?: string): StormFrame {
   return { time, published, centers: [...centers.values()], skipped: raw.features.length - centers.size }
 }
 export function stormFiles(index: string, now: number) {
-  const names = new Set(Array.from(index.matchAll(/href="MRMS_PROBSEVERE_(\d{8}_\d{6})\.json"/g), (m) => m[1]))
-  return [...names]
+  const names = Array.from(index.matchAll(/href="MRMS_PROBSEVERE_(\d{8}_\d{6})\.json"/g), (m) => m[1])
+  return stormTimes(names, now)
+}
+export function stormTimes(names: string[], now: number) {
+  return [...new Set(names)]
     .filter((s) => {
       const t = stamp(s + ' UTC')
       return t <= now && now - t < 30 * 60000

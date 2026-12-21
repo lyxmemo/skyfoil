@@ -1,4 +1,5 @@
 'use client'
+import { localFeed } from './hosting'
 import { ChevronRight, BookOpenText } from 'lucide-react'
 import { type Model } from './model'
 import { type OverlayKey } from './core'
@@ -52,7 +53,7 @@ export function USShape() {
     </svg>
   )
 }
-export const classKeys: [OverlayKey, string, string][] = [
+const allClasses: [OverlayKey, string, string][] = [
   ['b', 'Class B', 'b'],
   ['c', 'Class C', 'c'],
   ['d', 'Class D', 'd'],
@@ -61,6 +62,7 @@ export const classKeys: [OverlayKey, string, string][] = [
   ['sua', 'Special use', 'sua'],
   ['tfr', 'TFR', 'tfr'],
 ]
+export const classKeys = allClasses.filter(([k]) => !localFeed(k))
 export const catKeys: Category[] = ['VFR', 'MVFR', 'IFR', 'LIFR']
 export function Swatch({ k }: { k: string }) {
   if (catKeys.includes(k as Category))

@@ -1,3 +1,4 @@
+import { localFeed, pages } from './hosting'
 import { quantity } from './units'
 import { optionalFeeds } from './imagery'
 import { useState } from 'react'
@@ -10,6 +11,13 @@ import { advisoryHours, selectedHour } from './gairmet'
 import { boundsOf, noticeGroups, detailLink, tfrPhase } from './tfr'
 
 export function Feed({ m, k, always = false }: { m: Model; k: Product; always?: boolean }) {
+  if (localFeed(k))
+    return (
+      <div className="feed-status needs-review">
+        <span>{k === 'tfr' ? 'TFR boundaries' : 'TFR list'} · Unchecked</span>
+        <External href={tfrLink}>Check FAA</External>
+      </div>
+    )
   const stamp = m.status[k],
     state = feedState(stamp, m.now)
   if (!stamp && optionalFeeds.some((f) => f === k))
@@ -27,7 +35,11 @@ export function Feed({ m, k, always = false }: { m: Model; k: Product; always?: 
       className={'feed-status ' + (['Ready', 'Loading'].includes(state) ? '' : 'needs-review')}
       role="status"
     >
-      <span>{sourceText(k, stamp, m.now)}</span>
+      <span>
+        {sourceText(k, stamp, m.now)}
+        {pages && k === 'taf' ? ' · Partial coverage' : ''}
+        {pages && k === 'airmet' ? ' · Single forecast time' : ''}
+      </span>
       {state !== 'Ready' && state !== 'Loading' && (
         <button className="inline-link" disabled={stamp?.busy} onClick={() => m.refresh(k)}>
           {stamp?.busy ? 'Checking…' : 'Retry'}
@@ -129,6 +141,15 @@ export function TfrDetails({ id, m }: { id: string; m: Model }) {
 export function TfrList({ m, term, query }: { m: Model; term: string; query: (t: string) => void }) {
   const [missing, onlyMissing] = useState(false)
   const [opened, open] = useState('')
+  if (pages)
+    return (
+      <div className="aside-body">
+        <h3>Temporary flight restrictions</h3>
+        <p className="warn-inline">TFR coverage is unchecked. The web map does not show restrictions.</p>
+        <p>Review the FAA map, notices and effective times. A blank map does not mean the airspace is clear.</p>
+        <External href={tfrLink}>Open FAA TFR map and list</External>
+      </div>
+    )
   const ready = feedState(m.status.tfr, m.now) === 'Ready'
   const groups = noticeGroups(m.wx.notices, m.wx.tfr)
   const noShape = groups.filter((g) => !g.areas.length).length

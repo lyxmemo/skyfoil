@@ -59,11 +59,15 @@ export function currentWeather(raw: Weather, status: Status, now: number): Weath
     metar: usable('metar')
       ? Object.fromEntries(Object.entries(raw.metar).filter(([, r]) => !stale(r, now)))
       : {},
-    taf: usable('taf')
-      ? Object.fromEntries(
-          Object.entries(raw.taf).filter(([, r]) => period({ ...r, issued: r.ms }, now) === 'Current'),
-        )
-      : {},
+    taf: Object.fromEntries(
+      Object.entries(raw.taf).filter(([, r]) => {
+        const fresh =
+          r.provider === 'NWS'
+            ? !!r.received && r.received <= now + 60000 && now - r.received <= 20 * 60000
+            : usable('taf')
+        return fresh && period({ ...r, issued: r.ms }, now) === 'Current'
+      }),
+    ),
     pirep: usable('pirep') ? raw.pirep.filter((r) => r.time <= now && now - r.time < 7200000) : [],
     sigmet: usable('sigmet') ? raw.sigmet.filter(current) : [],
     airmet: usable('airmet') ? raw.airmet.filter((z) => current(z) && Number.isFinite(z.forecast)) : [],

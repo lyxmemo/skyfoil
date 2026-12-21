@@ -1,3 +1,4 @@
+import { pages, localFeed } from './hosting'
 import { version } from '../package.json'
 import { optionalFeeds } from './imagery'
 import { LayerDetails } from './LayerDetails'
@@ -21,6 +22,7 @@ export function StatusButton({ m }: { m: Model }) {
   const info = !m.online ? 'Offline' : map.mixed ? 'Mixed map sources' : map.reason ? 'Map fallback' : ''
   const gap = feeds.filter(
     (k) =>
+      !localFeed(k) &&
       (!optionalFeeds.some((name) => name === k) || m.layers[k as (typeof optionalFeeds)[number]]) &&
       ['Cached', 'Unavailable', 'Out of date'].includes(feedState(m.status[k], m.now)),
   ).length
@@ -81,7 +83,15 @@ export function StatusTools({ m }: { m: Model }) {
   return (
     <div className="scroll-pane aside-body status-sheet">
       <h3>{c.title}</h3>
-      <p>Skyfoil {version} · Local study edition</p>
+      <p>
+        Skyfoil {version} · {pages ? 'Web study edition' : 'Local study edition'}
+      </p>
+      {pages && (
+        <p>
+          Chart images are compressed for the web. Weather loads directly from NOAA and NWS. TFRs and live
+          NOTAMs are unchecked. Confirm current products with official sources.
+        </p>
+      )}
       {m.clockWarning && (
         <p className="warn-inline">
           Device time changed. Check UTC against an independent source. Weather and chart dates depend on this

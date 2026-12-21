@@ -24,7 +24,7 @@ type Grid = { panel: ChartPanel; cells: number; world: Float64Array }
 export type TileSource = {
   grid?: Grid
   texture?: WebGLTexture
-  image?: HTMLImageElement
+  image?: import('./pages/sheetData').ChartImage
 }
 
 function grid(p: ChartPanel, src: TileSource, tile: SheetTile, cells: number) {
@@ -79,7 +79,7 @@ function cpu(ctx: CanvasRenderingContext2D, v: View, p: ChartPanel, src: TileSou
   const img = src.image!
   const cells = tile.level === 16 ? 12 : tile.level === 4 ? 7 : v.zoom >= 13 ? 8 : 4
   const pts = grid(p, src, tile, cells)
-  const w = img.naturalWidth / cells, h = img.naturalHeight / cells
+  const w = ('naturalWidth' in img?img.naturalWidth:img.width) / cells, h = ('naturalHeight' in img?img.naturalHeight:img.height) / cells
   for (let y = 0; y < cells; y++)
     for (let x = 0; x < cells; x++) {
       const i = y * (cells + 1) + x

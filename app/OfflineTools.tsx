@@ -1,8 +1,9 @@
+import { pages, siteUrl, sourceRepo } from './hosting'
 import { quantity } from './units'
 import { useEffect, useState } from 'react'
 import { cycle, cycleStart, cycleEnd, number } from './core'
 import { sectional, sectionalInDate } from './SectionalOverview'
-import { plateURL, type PlateEntry } from './plateIndex'
+import { browserPlate, plateURL, type PlateEntry } from './plateIndex'
 import { asSize, available, cacheIndex, docEvent, keepCopy, removeCopy } from './offline'
 import type { Model } from './model'
 type Release = {
@@ -23,7 +24,7 @@ export function useInstalled() {
   const [attempt, retry] = useState(0)
   useEffect(() => {
     let active = true
-    if (import.meta.env.DEV) return
+    if (pages || import.meta.env.DEV) return
     fetch('/api/installation', { cache: 'no-store' })
       .then(async (r) => {
         if (!r.ok) throw Error()
@@ -52,7 +53,7 @@ export function OfflineTools({ m }: { m: Model }) {
   useEffect(() => {
     let active = true
     fail(false)
-    fetch('/aero/release.json', { cache: 'no-store' })
+    fetch(siteUrl('aero/release.json'), { cache: 'no-store' })
       .then((r) => r.json())
       .then((v) => {
         if (active) show(v.releases)
@@ -101,7 +102,14 @@ export function OfflineTools({ m }: { m: Model }) {
   return (
     <>
       <h3>Local data &amp; offline access</h3>
-      {installed ? (
+      {pages ? (
+        <p>
+          Web edition · Data loads by area. The desktop server and its integrity checks run only on localhost.{' '}
+          <a className="inline-link" href={sourceRepo} target="_blank" rel="noreferrer">
+            Source and local setup
+          </a>
+        </p>
+      ) : installed ? (
         <p className={valid ? '' : 'warn-inline'}>
           {quantity(installed.count, 'file')} checked at startup · {asSize(installed.bytes)}.{' '}
           {installed.failures.slice(0, 5).join(' · ')}
@@ -140,7 +148,7 @@ export function OfflineTools({ m }: { m: Model }) {
               {!!r.added.length && <p>New IDs · {r.added.join(', ')}</p>}
               {!!r.dropped.length && <p>Absent IDs · {r.dropped.join(', ')}</p>}
               {!!r.shifted.length && <p>Moved over 0.001° · {r.shifted.join(', ')}</p>}
-              <a className="inline-link" href={'/aero/' + r.id + '/provenance.json'} download>
+              <a className="inline-link" href={siteUrl('aero/') + r.id + '/provenance.json'} download>
                 Source dates and digests
               </a>
             </details>
@@ -150,18 +158,29 @@ export function OfflineTools({ m }: { m: Model }) {
       <p>{ids.length ? ids.join(' → ') : 'No airports in plan.'}</p>
       <p>
         Directory, airspace, runway data and routes ·{' '}
-        {dateOK ? (valid ? 'installed' : 'check installation') : 'outside effective dates'}. Local Sectional
-        through zoom 7 · {sectionalInDate(m.now) ? sectional.effective : 'expired'}.
+        {dateOK
+          ? pages
+            ? 'web package'
+            : valid
+              ? 'installed'
+              : 'check installation'
+          : 'outside effective dates'}
+        . Sectional overview through zoom 7 · {sectionalInDate(m.now) ? sectional.effective : 'expired'}.
       </p>
       <p>
-        Remain connected to the local server. Internet required for current weather, notices, high-resolution
-        charts, radar and street tiles. Cached reports can expire.
+        {pages
+          ? 'Keep a network connection for charts, reference indexes, weather and plates. Personal changes are saved in this browser.'
+          : 'Remain connected to the local server. Internet required for current weather, notices, high-resolution charts, radar and street tiles.'}{' '}
+        Cached reports can expire.
       </p>
       <details className="transfer">
         <summary>Offline PDFs · {items?.length ?? '—'}</summary>
         <p>
-          Pin plates in the binder. Choose files individually here or in the viewer. PDF limit 20 MB each. The
-          browser may reclaim this space.
+          Pin plates in the binder.{' '}
+          {pages
+            ? 'Reviewed approach plans support offline copies. Use Docs to keep other downloaded PDFs.'
+            : 'Choose files individually here or in the viewer.'}{' '}
+          PDF limit 20 MB each. The browser may reclaim this space.
         </p>
         <p>
           Stored {items ? asSize(items.reduce((n, i) => n + i.bytes, 0)) : 'unknown'} · estimated space left{' '}
@@ -190,7 +209,12 @@ export function OfflineTools({ m }: { m: Model }) {
                 {p.cycle} ·{' '}
                 {!valid ? 'Inactive' : found ? 'Local · ' + asSize(found.bytes) : 'Requires internet'}
               </p>
-              {(valid || found) && (
+              {valid && browserPlate(p.plate[2], p.cycle) && (
+                <a className="inline-link" target="_blank" rel="noreferrer" href={url}>
+                  Open FAA PDF
+                </a>
+              )}
+              {((valid && !browserPlate(p.plate[2], p.cycle)) || found) && (
                 <button
                   className="secondary"
                   disabled={!items || !!working}
@@ -224,7 +248,7 @@ export function OfflineTools({ m }: { m: Model }) {
           retry((t) => t + 1)
         }}
       >
-        Recheck local status
+        {pages ? 'Refresh storage and dates' : 'Recheck local status'}
       </button>
     </>
   )

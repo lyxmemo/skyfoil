@@ -1,6 +1,6 @@
 # Study sources in Skyfoil 1.2
 
-[Start Skyfoil](../README.md) · [Local app](http://localhost:5386/)
+[Start Skyfoil](../README.md) · [Web edition](GitHub-Pages.md) · [Local app](http://localhost:5386/)
 
 **For personal study only.** Check current official publications and services. Skyfoil cannot establish a runway assignment, clearance, airspace activity, obstacle clearance or the absence of restrictions. This release opens no accounts, makes no telephone calls and files no flight plan.
 
@@ -11,7 +11,7 @@
 | [0S9 Weather](http://localhost:5386/?airport=0S9&tab=Weather) | Observations and forecasts come from the [Aviation Weather Center](https://aviationweather.gov/data/api/). A verified K0S9 observation is labeled with its reporting ID. | The local AWOS listing, METAR and TAF are separate. Missing coverage stays visible. |
 | [KSEA Weather](http://localhost:5386/?airport=KSEA&tab=Weather) → **D-ATIS** → **Check public D-ATIS** | The local server reads a single KSEA slot from the [ATIS Relay public trial](https://atisrelay.com/developers/mcp). | Service and limits can change. The response can be combined, arrival or departure. A slot does not imply coverage of the others. |
 | [KPAE Weather](http://localhost:5386/?airport=KPAE&tab=Weather) | Shows the voice frequency and verification links. | The [station page](https://atisrelay.com/airports/KPAE) does not establish licensed ATIS transcription coverage. |
-| [KPAE Charts](http://localhost:5386/?airport=KPAE&tab=Charts) | The selected [FAA terminal PDF](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dtpp/) is requested by cycle and filename. | Only [reviewed plan views](foreflight-retest-1.1-20261220/Repair-status.md#plates) are eligible for placement. |
+| [KPAE Charts](http://localhost:5386/?airport=KPAE&tab=Charts) | The selected [FAA terminal PDF](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dtpp/) is requested by cycle and filename. | Only [reviewed plan views](GitHub-Pages.md#plates) are eligible for placement. |
 | **FPL → Profile** | Reads [Mapterhorn](https://mapterhorn.com/attribution) elevation tiles for the requested area. Tile IDs reveal the area. | A cell maximum is limited by source resolution. Missing spans appear as gaps. The separate input altitude remains the reference for terrain comparisons. |
 | **Profile → Obstacles → Load obstacles** | The local server reads the national [FAA Daily DOF](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/dailydof/). | The route stays on the computer for this check. See the separate limits below. |
 | **Flights → NOTAM notebook**, **SUA → Open schedule file** | User-selected files are parsed in the browser. | The notebook stores selected records locally. A schedule is held in memory. Neither grants live coverage. |

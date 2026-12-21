@@ -1,10 +1,18 @@
-# Skyfoil 1.2.0
+# Skyfoil 1.3.0
 
-Skyfoil is an English-language map and aviation study planner for the 48 contiguous US states and Washington, DC. It runs on your computer and is independent of ForeFlight, Jeppesen, the FAA and NOAA.
+Skyfoil is an English-language map and aviation study planner for the 48 contiguous US states and Washington, DC. It runs on GitHub Pages or a local server and is independent of ForeFlight, Jeppesen, the FAA and NOAA.
 
 **For study only.** Do not use Skyfoil for navigation, dispatch, a preflight briefing, clearance, flight following or obstacle avoidance. Chart dates can differ. Reports, terrain, airspace and restrictions can be incomplete or delayed. Check current official sources.
 
-[Open Skyfoil](https://lyxmemo.github.io/skyfoil/) · [US 48 VFR](https://lyxmemo.github.io/skyfoil/?us=1&chart=sectional) · [Airport weather](https://lyxmemo.github.io/skyfoil/?airport=KJFK&tab=weather) · [Local source setup](docs/Study-sources.md)
+[Open Skyfoil](https://lyxmemo.github.io/skyfoil/) · [US 48 VFR](https://lyxmemo.github.io/skyfoil/?us=1&chart=sectional) · [Airport weather](https://lyxmemo.github.io/skyfoil/?airport=KJFK&tab=weather) · [Royal City](https://lyxmemo.github.io/skyfoil/?checkpoint=royal-city-wa) · [Web edition and deployment](docs/GitHub-Pages.md) · [Local source setup](docs/Study-sources.md)
+
+## Explore the VFR charts
+
+Open the [web map](https://lyxmemo.github.io/skyfoil/) for a national view. Zoom in or choose **Lens** for detail. **Sheet** opens a full chart with its border notes, legend and insets. Choose the other edition to compare changes. Search by checkpoint, aviation identifier, chart text, place name or obstacle number. Select a flag, the pole or its printed name to inspect the reference.
+
+The web pack covers 37 FAA sectionals and 31 TAC sheets in two editions. The October 2026 printing has 2,817 flag positions linked to 2,345 distinct checkpoints. The December printing has 2,822 positions linked to 2,350 checkpoints. A printed flag can be offset from an associated published fix. Only a matched directory record supplies a navigation ID. Machine-read text, symbols and positions may be missing or wrong. Check the image and the FAA publication.
+
+**Web limits.** Chart images use web compression. Browser weather comes directly from NOAA and NWS with partial forecast coverage. Review [FAA TFRs](https://tfr.faa.gov/tfr3/) and [NOTAMs](https://notams.aim.faa.gov/notamSearch/) separately. The web profile uses a dated obstacle snapshot. Personal plans stay in the browser for that origin. They do not sync between GitHub Pages and localhost. The exercises below use the local edition with its optional data pack.
 
 ## Run a local copy from source
 
@@ -55,7 +63,7 @@ Start with [Paine Field](http://localhost:5386/?airport=KPAE&chart=sectional&zoo
 2. Drag a route leg or choose its insert button. Review the waypoint, coordinates and distance change, then confirm or cancel. Use **Fit route** to expose the map on a narrow display. **Edit** returns to the list. Turn on **Add points on map** for multiple taps. Use `37.5, -122.25` or `3730N12215W` for coordinates and `N41 DCT W75` for two airport IDs. Try `MZB V25 JARRD` to review airway expansion.
 3. **Aircraft** supports simple estimates or a saved aircraft with power and phase assumptions. **Navlog** shows distance, true course, ground speed, leg time, UTC arrival and fuel. Enter a UTC departure for arrival times. **CSV** preserves one row per leg. **Phase CSV** adds the per-phase inputs, time, fuel and TOC / TOD events. GPX exports only real route points. Invalid estimates pause saving and export until corrected or explicitly reset. Use **Profile** to compare terrain, obstacles and airspace at a shared route position.
 4. Choose **Flights → New from plan** to create a local draft with an alternate. Review **Study summary** and its coverage gaps before archiving it. **Watch** compares local snapshots while the app is running. The **NOTAM notebook** accepts your own excerpts and selected fields from supported GeoJSON. Nothing is filed, activated, closed or sent to a dispatcher.
-5. **Plates** searches the full terminal index. Both `KSFO 28L` and `KSFO 28R` find the shared TIPP TOE chart. Read, search, rotate, annotate or bookmark a PDF. **Binder** groups plates and can store selected copies offline. **Docs** organizes personal PDFs. Only [reviewed plan views](docs/foreflight-retest-1.1-20261220/Repair-status.md#plates) that pass the cycle, page and file checks can be overlaid.
+5. **Plates** searches the full terminal index. Both `KSFO 28L` and `KSFO 28R` find the shared TIPP TOE chart. Read, search, rotate, annotate or bookmark a PDF. **Binder** groups plates and can store selected copies offline. **Docs** organizes personal PDFs. Only [reviewed plan views](docs/GitHub-Pages.md#plates) that pass the cycle, page and file checks can be overlaid.
 
 ### Read the profile
 
@@ -87,12 +95,12 @@ Use **Map settings** for low light, units, coordinate format, clock display and 
 
 **Included locally.** The directory, indexes, two overview editions and a small base map and terrain subset are part of the build. **Status** reports what is available for the current route. The server verifies packaged public data against its release manifest at startup. A complete installation cannot establish the currency of any source.
 
-**Network use.** Skyfoil fetches public weather and restrictions for the map. Map, imagery and terrain providers receive requests for viewed tiles. Fine chart detail, Lens, terminal PDFs, TFR details and live products need connectivity unless a supported PDF is already stored. The optional GFS lookup sends a rounded grid point, run and valid time to the upstream service when you request it. Following an external link opens the provider directly. View links omit private records and include the center only by choice. Import and backup files are handled locally. The optional FAA Daily DOF check downloads a national file. Your route stays on the local server for that check. Public D-ATIS sends KSEA only. An authorized NOTAM adapter receives the selected query details, including route coordinates and UTC, only when you request it. Review [network destinations, permissions and retention](docs/Study-sources.md).
+**Local server network use.** Skyfoil fetches public weather and restrictions for the map. Map, imagery and terrain providers receive requests for viewed tiles. The installed chart pack covers VFR detail and Lens. Without it those views need connectivity. Terminal PDFs need a connection unless a supported copy is already stored. TFR details and live products require network access. The optional GFS lookup sends a rounded grid point, run and valid time to the upstream service when you request it. Following an external link opens the provider directly. View links omit private records and include the center only by choice. Import and backup files are handled locally. The optional FAA Daily DOF check downloads a national file. Your route stays on the local server for that check. Public D-ATIS sends KSEA only. An authorized NOTAM adapter receives the selected query details, including route coordinates and UTC, only when you request it. Review [network destinations, permissions and retention](docs/Study-sources.md).
 
 | Bundle | First edition | Second edition | End of bundled coverage |
 | --- | --- | --- | --- |
 | Directory and d-TPP index | 2612 · 2026-11-26 | 2613 · 2026-12-24 | 2027-01-21 |
-| VFR overview | 2026-10-29 | 2026-12-24 | 2027-02-18 |
+| VFR charts and overview | 2026-10-29 | 2026-12-24 | 2027-02-18 |
 
 The app uses 09:01 UTC boundaries and the device clock. A fresh page selects the applicable edition. An open page offers a reload when the next package is ready. Review pending work and recheck saved points when changing cycles. Expired data is flagged. Archived, integrity-checked binder PDFs remain available for reading with their edition warning. Expired or mismatched sheets cannot be placed on the map.
 
@@ -121,7 +129,7 @@ node scripts/control.mjs start
 npm run verify:local
 ```
 
-The local verifier compares the running app to this folder's build and checks both loopback names. It makes no remote requests. To test a second copy, set `SKYFOIL_PORT=5390` for both the server and verifier. For live client editing use `npm run dev` on a free port 5386. The development server lacks the packaged server's startup integrity report.
+In a source-only checkout, tests that need the optional chart SQLite databases or generated Pages pack are skipped. The local verifier compares the running app to this folder's build and checks both loopback names. It makes no remote requests. To test a second copy, set `SKYFOIL_PORT=5390` for both the server and verifier. For live client editing use `npm run dev` on a free port 5386. The development server lacks the packaged server's startup integrity report.
 
 The optional replay scripts in `scripts/` take local evidence directories as parameters. No provider credentials or private test captures are included.
 
@@ -151,4 +159,4 @@ python tools/release.py verify
 
 Review source dates, count differences, missing and moved IDs, airway gaps, chart indexes and individual airports. Keep the separate Chart Supplement date lookup current. Only regenerate the manifest after reviewing intentional changes, then repeat the checks and build above. Restart the server to load a new build.
 
-The [sectional build guide](tools/sectional/README.md) covers the independent VFR editions. `tools/base_tiles.py` builds the initial map subset. `tools/register_plates.py` uses NumPy, pypdf, pyproj and individually reviewed source PDFs to regenerate plan-view transforms. Review each crop, file digest and control point for every edition. Review the dated Seattle TAC records in `app/seattle.json` separately. `tools/verify_checkpoints.py` checks their GeoTIFF hashes, controls, anchors and published ID against both original FAA archives. The data-only ZIP excludes derivative reviews and private files. External PDFs and raw CIFP files are excluded from the app package.
+The [sectional build guide](tools/sectional/README.md) covers the independent VFR editions. `tools/base_tiles.py` builds the initial map subset. `tools/register_plates.py` uses NumPy, pypdf, pyproj and individually reviewed source PDFs to regenerate plan-view transforms. Review each crop, file digest and control point for every edition. The current nationwide visual registrations are in `app/checkpoint-data.json`. `tests/checkpoints.test.ts` covers both editions. The original Seattle TAC audit records are in `app/seattle.json`. `tools/verify_checkpoints.py` checks their GeoTIFF hashes, controls, anchors and published ID against both original FAA archives. The data-only ZIP excludes derivative reviews and private files. External PDFs and raw CIFP files are excluded from the app package.

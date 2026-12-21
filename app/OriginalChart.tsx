@@ -1,3 +1,4 @@
+import {SheetImage} from './SheetImage'
 import {highlightBoxes} from './chartRoutes'
 import {useEffect,useLayoutEffect,useRef,useState, type PointerEvent as ReactPointer} from 'react'
 import {BookOpen, ExternalLink, Focus, Maximize2, Minus, Plus, Map as MapIcon, X, Crosshair} from 'lucide-react'
@@ -6,6 +7,7 @@ import {atlasById,atlasEdition,includesPoint,panelAtPixel,sheetName,type Sheet} 
 import type {Pixel} from './basemap'
 import {coords,validPos} from './core'
 import {type Model} from './model'
+import {pages as webEdition} from './hosting'
 import {type Original,type PrintRecord} from './chartObjects'
 import {flagsAtPixel} from './flagGeometry'
 import {chartPoint} from './checkpoints'
@@ -171,7 +173,7 @@ function ChartReader({m,origin,s,change,guide}:{m:Model,origin:PaperLocation,s:S
         e.preventDefault()
       }}>
       <div className="paper-tiles" key={refresh} style={{width,height,transform:'translate('+(size.w/2-z.x*z.k)+'px,'+(size.h/2-z.y*z.k)+'px) scale('+z.k+')'}}>
-        {tiles.map(t=><img key={t.url} src={t.url} alt="" draggable={false} decoding="async" onError={()=>lost(true)}
+        {tiles.map(t=><SheetImage key={t.url} src={t.url} onError={()=>lost(true)}
           style={{left:t.x,top:t.y,width:t.w,height:t.h}}/>)}
       </div>
       {target&&outlines.map(([x,y,w,h,angle],i)=>{
@@ -211,7 +213,7 @@ export default function OriginalChart({m,page}:{m:Model,page:Original}){
     onCancel={()=>m.original(null)}>
     <header>
       <strong>FAA VFR</strong>
-      <button aria-pressed={!legend} onClick={()=>toggle(false)}><MapIcon size={17}/>Original charts</button>
+      <button aria-pressed={!legend} onClick={()=>toggle(false)}><MapIcon size={17}/>{webEdition?'FAA charts · web copy':'Original charts'}</button>
       <button aria-pressed={legend} onClick={()=>toggle(true)}><BookOpen size={17}/>Legend</button>
       <button aria-label="Close chart library" title="Close" onClick={()=>m.original(null)}><X size={21}/></button>
     </header>

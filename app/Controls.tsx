@@ -1,4 +1,5 @@
 'use client'
+import { localFeed,pages } from './hosting'
 import { keyLabel } from './keyboard'
 import { ImageryLegend, StormSummary } from './ImageryControls'
 import { timedLayers, optionalFeeds } from './imagery'
@@ -182,6 +183,7 @@ function LayersBody({ m, changeLayers, level, changeLevel, changePrefs }: Overla
                 swatch={sw}
               />
             ))}
+            {pages && <div className="option-row"><span>TFRs · Unchecked</span><External href={tfrLink}>FAA TFR map</External></div>}
             <LineOption
               m={m}
               k="altitude"
@@ -759,15 +761,14 @@ function Help({ m }: { m: Model }) {
             <h3>Weather & notices</h3>
             <p>
               Last successful retrievals in UTC. Observation and forecast times differ. Refreshes run about
-              every five minutes for core feeds while the map is open. Requests for NOTAMs, SUA reservations,
-              D-ATIS and obstacles are separate. Check each source and time window.
+              every five minutes for core feeds while the map is open. {pages?'NOAA service coverage varies. Opening a US airport checks its station code with NWS. Live TFRs, NOTAMs, SUA reservations and D-ATIS require separate checks.':'Requests for NOTAMs, SUA reservations, D-ATIS and obstacles are separate.'} Check each source and time window.
             </p>
             <dl className="values">
               {(Object.keys(labels) as Product[]).map((k) => {
                 const item = m.status[k]
                 return (
                   <Item label={labels[k]} key={k}>
-                    {!item && optionalFeeds.some((f) => f === k)
+                    {localFeed(k)?'Check FAA':!item && optionalFeeds.some((f) => f === k)
                       ? 'On request'
                       : item?.error
                         ? 'Update failed'
@@ -793,7 +794,7 @@ function Help({ m }: { m: Model }) {
             </div>
             <h3>Map sources</h3>
             <p>
-              Wide views use a local mosaic of 37 FAA VFR sectionals, effective {sectional.effective} until{' '}
+              Wide views use a mosaic of 37 FAA VFR sectionals, effective {sectional.effective} until{' '}
               {sectional.next} at 09:01 UTC.
               {m.now && !sectionalInDate(m.now) ? ' This mosaic is out of date.' : ''} The outer crop follows US
               Census boundaries with a coastal margin. Online FAA detail and Lens imagery have independent,

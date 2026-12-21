@@ -1,3 +1,5 @@
+import { pages } from './hosting'
+import { mapSource } from './chartObjects'
 import { useState } from 'react'
 import { clockAt, quantity } from './units'
 import { cycle, number, zoneName, zoneStyle, coords, type Zone } from './core'
@@ -248,21 +250,27 @@ export function ObstacleReport({
   return (
     <>
       <div className="profile-line">
-        <b>FAA Daily DOF</b>
+        <b>{pages ? 'FAA DOF snapshot' : 'FAA Daily DOF'}</b>
         <button className="inline-link" disabled={loading} onClick={study.loadObstacles}>
           {loading ? 'Reading…' : data ? 'Recheck file' : 'Load obstacles'}
         </button>
       </div>
       <p>
-        Fixed FAA download · about 20 MB. Route stays local. File retained in server memory for up to 30 min.
+        {pages
+          ? 'Regional files · ' +
+            mapSource.dof.date +
+            '. Your browser checks the route against this historical snapshot. Verify the current Daily DOF.'
+          : 'Fixed FAA download · about 20 MB. Route stays local. File retained in server memory for up to 30 min.'}
       </p>
       {obs?.error && <p className="profile-warn">{obs.error}</p>}
       {!data && <p className="profile-warn">Obstacles unchecked. Clearance unknown.</p>}
       {data && list && (
         <>
           <p className="profile-warn">
-            {dofState(data, m.now, m.clockWarning)} · File modified {clockAt(data.modified)}. Retrieved{' '}
-            {clockAt(data.read)}. Validity unknown.
+            {pages
+              ? 'Archive · ' + mapSource.dof.date + ' · Not live'
+              : dofState(data, m.now, m.clockWarning) + ' · File modified ' + clockAt(data.modified)}
+            . Retrieved {clockAt(data.read)}. Validity unknown.
           </p>
           <b>
             {number(data.matches)} leg matches · {number(data.unverified)} unverified
@@ -273,7 +281,7 @@ export function ObstacleReport({
             is unresolved.
           </p>
           <p>
-            {number(data.records)} file records · {number(data.ignored)} unreadable.{' '}
+            {number(data.records)} {pages ? 'regional' : 'file'} records · {number(data.ignored)} unreadable.{' '}
             {data.matches > list.length ? 'Showing the highest ' + list.length + ' only.' : ''} Heights are
             published values. No clearance determination.
           </p>

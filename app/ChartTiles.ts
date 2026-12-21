@@ -1,3 +1,4 @@
+import { pages } from './hosting'
 import { AtlasTiles } from './AtlasTiles'
 import { charts, type Chart } from './core'
 import { hasSectionalTile, isOverview, overviewLevel, overviewUrl } from './SectionalOverview'
@@ -330,7 +331,7 @@ export class ChartTiles {
       this.atlas = new AtlasTiles(refresh)
       // The portable build can also start without the large optional data pack.
       // Only switch to remote chart services if no local sheets are installed.
-      fetch('/api/atlas/status')
+      if (!pages) fetch('/api/atlas/status')
         .then(async (r) => r.status === 404 || (r.ok && (await r.json()).count === 0))
         .then((absent) => {
           if (absent && !this.disposed) {

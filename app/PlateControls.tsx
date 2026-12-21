@@ -3,7 +3,7 @@ import { ExternalLink, FileText, Bookmark, ArrowUpRight } from 'lucide-react'
 import { cycle, cycleEnd, cycleStart, plateLink, type Plate } from './core'
 import { type Model } from './model'
 import { planRegion, overlayReason, overlayCount } from './planView'
-import { plateId, type PlateEntry, plateMatch, plateTerms } from './plateIndex'
+import { browserPlate, plateId, type PlateEntry, plateMatch, plateTerms } from './plateIndex'
 import { cacheIndex, docEvent, asSize } from './offline'
 import { FieldNotices } from './NoticeEvidence'
 import { IconButton } from './ui'
@@ -54,7 +54,9 @@ export function PlateRow({ m, airport, plate }: { m: Model; airport: string; pla
             {!reason ? (
               <small className="reviewed-crop">Plan view overlay · reviewed</small>
             ) : (
-              <small>Read only · {reason}</small>
+              <small>
+                {browserPlate(file, current.cycle) ? 'FAA PDF' : 'Read only'} · {reason}
+              </small>
             )}
             {stale && <small>Binder has an older edition</small>}
           </span>
@@ -121,8 +123,8 @@ export function Binder({ m, catalog }: { m: Model; catalog: Record<string, Plate
         />
       </div>
       <p className="muted">
-        In flight plan order, then by airport. Select Save offline in the viewer to keep a local PDF. Dates
-        still apply.
+        In flight plan order, then by airport. Use Save offline when available, or add a downloaded PDF in Docs.
+        Dates still apply.
       </p>
       {matches.map((v) => {
         const key = plateId(v.airport, v.plate[2])

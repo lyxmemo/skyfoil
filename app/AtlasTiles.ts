@@ -1,10 +1,12 @@
+import {loadTile} from './pages/sheetData'
+import {pages} from './hosting'
 import { type ChartPanel, type Level, type SheetTile, includesPoint, intersects, pageTiles,
   pixelScale, sectionalPanels, terminalPanels, viewFrame } from './atlas'
 import type { View } from './basemap'
 import { ChartSurface, type TileSource } from './ChartSurface'
 import type { TileHealth } from './ChartTiles'
 
-type Record = TileSource & { used: number; pending?: HTMLImageElement; failed?: number }
+type Record = TileSource & { used: number; pending?: boolean; failed?: number }
 type Task = { url: string; distance: number }
 type Display = { page: ChartPanel; tiles: SheetTile[]; primary: boolean }
 type Counts = { total: number; ready: number; error: number }
@@ -70,30 +72,27 @@ export class AtlasTiles {
       const { url } = this.tasks.shift()!
       const rec = this.images.get(url)
       if (!rec || rec.pending || rec.texture || rec.image || rec.used !== this.frame) continue
-      const img = new Image()
-      rec.pending = img
+      rec.pending = true
       this.busy++
-      const end = (ok: boolean) => {
+      loadTile(url).then(img=>{
+        if (!this.disposed)rec.image=img
+      }).catch(()=>{
+        rec.failed=Date.now()
+      }).finally(()=>{
         this.busy--
-        rec.pending = undefined
-        img.onload = img.onerror = null
-        if (this.disposed) return
-        if (ok) rec.image = img
-        else rec.failed = Date.now()
-        if (rec.used===this.frame) this.schedule()
+        rec.pending=undefined
+        if(this.disposed)return
+        if(rec.used===this.frame)this.schedule()
         this.pump()
-      }
-      img.decoding = 'async'
-      img.onload = () => end(true)
-      img.onerror = () => end(false)
-      img.src = url
+      })
     }
   }
   private trim() {
-    if (this.images.size <= 96) return
+    const limit=pages?32:96
+    if (this.images.size <= limit) return
     const batch = [...this.images.entries()].filter(([,v])=>v.used!==this.frame && !v.pending)
       .sort((a,b)=>a[1].used-b[1].used)
-    for (const [url,rec] of batch.slice(0,Math.max(0,this.images.size-96))) {
+    for (const [url,rec] of batch.slice(0,Math.max(0,this.images.size-limit))) {
       this.surface.release(rec)
       this.images.delete(url)
     }

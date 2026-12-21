@@ -68,6 +68,7 @@ export function obstacleScan(input: ObstacleScope) {
   // Each 10 NM subarc and its possible position tolerance fits well inside a
   // 1 degree expansion in the 48-state domain. Classify on the great circle.
   const region = new Map<number, Set<number>>()
+  const cells: Coord[] = []
   let start = 0
   const legs = points.slice(1).map((b, leg) => {
     const a = points[leg],
@@ -78,7 +79,10 @@ export function obstacleScan(input: ObstacleScope) {
       for (let y = -1; y <= 1; y++)
         for (let x = -1; x <= 1; x++) {
           const key = cell(p.lat + y, p.lon + x)
-          if (!region.has(key)) region.set(key, new Set())
+          if (!region.has(key)) {
+            region.set(key, new Set())
+            cells.push({ lat: Math.floor(p.lat + y), lon: Math.floor(p.lon + x) })
+          }
           region.get(key)!.add(leg)
         }
     }
@@ -126,11 +130,40 @@ export function obstacleScan(input: ObstacleScope) {
       ignored++
       return
     }
+    check({
+      id: f[0].trim(),
+      kind: f[9].trim(),
+      ft: +f[12],
+      agl: +f[11],
+      verified: f[1] === 'O',
+      accuracy: f[14].trim(),
+      point,
+      raw,
+    })
+  }
+  type Row = Pick<Obstacle, 'id' | 'kind' | 'ft' | 'agl' | 'verified' | 'accuracy' | 'point' | 'raw'>
+  // The static index has validated, normalized fields, not a daily CSV.
+  // Keep both data paths on the same spherical corridor and tolerance test.
+  function record(row: Row) {
+    header = true
+    records++
+    if (
+      !row.id ||
+      !validPos(row.point) ||
+      !Number.isInteger(row.ft) ||
+      !Number.isInteger(row.agl) ||
+      row.agl < 0
+    ) {
+      ignored++
+      return
+    }
+    check(row)
+  }
+  function check(row: Row) {
+    const { point, verified, accuracy } = row
     const indices = region.get(cell(point.lat, point.lon))
     if (!indices) return
-    const verified = f[1] === 'O',
-      accuracy = f[14].trim(),
-      error = tolerance(accuracy, verified)
+    const error = tolerance(accuracy, verified)
     for (const leg of indices) {
       const l = legs[leg],
         arc = distance(l.a, point) / earth,
@@ -145,19 +178,12 @@ export function obstacleScan(input: ObstacleScope) {
       if (offset > width + (error.horizontal ?? 0) + 1e-7) continue
       const nm = l.start + Math.max(0, Math.min(l.len, along))
       const item: Obstacle = {
-        id: f[0].trim(),
-        kind: f[9].trim(),
-        ft: +f[12],
-        agl: +f[11],
+        ...row,
         ...error,
-        accuracy,
-        verified,
-        point,
         offset,
         nm,
         leg,
         edge: offset > width + 1e-7,
-        raw,
       }
       matches++
       if (!verified) unverified++
@@ -173,5 +199,5 @@ export function obstacleScan(input: ObstacleScope) {
     if (!header || records === 0 || ignored === records) throw Error('Empty or unusable DDOF')
     return { records, ignored, matches, unverified, uncertain, items: items.sort(byHeight).slice(0, 1000) }
   }
-  return { line, finish }
+  return { line, record, cells, finish }
 }

@@ -4,7 +4,8 @@ import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { crc32, inflateSync } from 'node:zlib'
 import { once } from 'node:events'
-import { atlasRequest, atlasStatus } from '../atlas-api'
+import { existsSync } from 'node:fs'
+import { atlasRequest, atlasStatus, chartRoot } from '../atlas-api'
 import { atlas, atlasById, includesPoint, pageTiles, panelAtPixel, sheetAt, tileUrl } from '../app/atlas'
 
 test('the native FAA grid covers all mainland sheets and round trips both map scales', () => {
@@ -84,6 +85,17 @@ test('only verified atlas tiles are served, including deltas and non-square edge
     assert.ok(address && typeof address==='object')
     const root='http://127.0.0.1:'+address.port
     const status=atlasStatus()
+    // The public source checkout omits the offline pack. Exercise its
+    // unavailable response and keep the full checks for installed packs.
+    if (!existsSync(chartRoot)) {
+      assert.deepEqual(status, { count: 0, bytes: 0, failed: ['manifest'] })
+      const tile = await fetch(root + tileUrl(atlasById.get('Seattle_SEC')!.sheet, 1, 408, '2612'))
+      assert.equal(tile.status, 503)
+      assert.equal(tile.headers.get('cache-control'), 'no-store')
+      assert.equal(await tile.text(), 'Verified chart tile unavailable')
+      assert.equal((await fetch(root + '/api/atlas/invalid')).status, 404)
+      return
+    }
     assert.equal(status.count,136)
     assert.deepEqual(status.failed,[])
     for(const [id,i,a,b] of [

@@ -10,6 +10,8 @@ Skyfoil is an English-language map and aviation study planner for the 48 contigu
 
 Open the [web map](https://lyxmemo.github.io/skyfoil/) for a national view. Zoom in or choose **Lens** for detail. **Sheet** opens a full chart with its border notes, legend and insets. Choose the other edition to compare changes. Search by checkpoint, aviation identifier, chart text, place name or obstacle number. Select a flag, the pole or its printed name to inspect the reference.
 
+In **Layers**, turn on **Flight activity** at zoom 8 or closer. **Obstacles** and **Geographic names** appear from zoom 9.5. The obstacle elevations are in feet MSL. FAA obstacle records and USGS place names are independent of the printed chart. Zoom in or inspect a point for additional records when labels overlap.
+
 The web pack covers 37 FAA sectionals and 31 TAC sheets in two editions. The October 2026 printing has 2,817 flag positions linked to 2,345 distinct checkpoints. The December printing has 2,822 positions linked to 2,350 checkpoints. A printed flag can be offset from an associated published fix. Only a matched directory record supplies a navigation ID. Machine-read text, symbols and positions may be missing or wrong. Check the image and the FAA publication.
 
 **Web limits.** Chart images use web compression. Browser weather comes directly from NOAA and NWS with partial forecast coverage. Review [FAA TFRs](https://tfr.faa.gov/tfr3/) and [NOTAMs](https://notams.aim.faa.gov/notamSearch/) separately. The web profile uses a dated obstacle snapshot. Personal plans stay in the browser for that origin. They do not sync between GitHub Pages and localhost. The exercises below use the local edition with its optional data pack.

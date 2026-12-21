@@ -1,4 +1,5 @@
 'use client'
+import { useMapReferences } from './referenceLayers'
 import { useProfileCursor } from './useProfileCursor'
 import { phaseInfo, activeUnits, type PhaseEvent } from './performance'
 import { localFeed,pages } from './hosting'
@@ -821,7 +822,11 @@ export default function Page() {
       show(h.p, h.tab, false, h.print)
       return
     }
-    if(h?.type==='reference') choose({type:'point',p,reference:h.p})
+    if(h?.type==='reference'){
+      // A label can be offset from the point it identifies.
+      if(h.p.source!=='print'||'activity' in h.p)p={lat:h.p.lat,lon:h.p.lon}
+      choose({type:'point',p,reference:h.p})
+    }
     else if (h?.type === 'weather' || h?.type === 'leg') choose(h)
     else choose({ type: 'point', p, zone: h?.type === 'airspace' ? h.p : undefined })
     if (view) {
@@ -1071,6 +1076,7 @@ export default function Page() {
       if (params.has('us')) port.current?.go({ type: 'us' })
     }
   })
+  const references=useMapReferences(view,chart,layers,!!(planView&&!planView.hidden&&canPlace(planView.entry,now,1)&&!clockWarning))
   const scene: Scene = useMemo(() => {
     const p = selection?.type === 'leg' ? null : selection?.p
     const focus: Scene['focus'] =
@@ -1085,6 +1091,7 @@ export default function Page() {
               : { id: '', kind: 'point', point: p }
     return {
       catalog: cat,
+      references,
       prices,
       custom: library.custom,
       density: prefs.density,
@@ -1114,6 +1121,7 @@ export default function Page() {
     cat,
     rev,
     layers,
+    references,
     chart,
     selection,
     quietRoute,

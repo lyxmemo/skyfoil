@@ -1,3 +1,4 @@
+import {activityCode,type MapReferences} from './referenceLayers'
 import { chartPoints, referenceOf } from './checkpoints'
 import { visibleMark, flagPosition } from './flagGeometry'
 import { nameOfPoint } from './waypointEdit'
@@ -50,6 +51,7 @@ export type HitData =
 export type Hit = { box: Box; info: HitData; hint: string }
 export type Scene = {
   catalog: Catalog
+  references?:MapReferences
   density?: Density
   custom?: Waypoint[]
   prices?: Map<string, import('./fields').Provider>
@@ -483,11 +485,32 @@ export function leaderSegments(start: Pixel, end: Pixel, badges: Box[]) {
   const point = (t: number) => ({ x: start.x + t * dx, y: start.y + t * dy })
   return spans.map(([u, v]) => ({ a: point(u), b: point(v) }))
 }
+const visualOnly=new WeakMap<Catalog['fixes'],Catalog['fixes']>()
+export function standaloneVfr(fixes:Catalog['fixes']){
+  const present=visualOnly.get(fixes)
+  if(present)return present
+  const points=fixes.filter(p=>p.type==='VFR'&&!('visual' in p))
+  visualOnly.set(fixes,points)
+  return points
+}
 function navSymbol(c: Ctx, x: number, y: number, p: NavPoint, sel = false) {
   if ('lid' in p) return
   const color = 'freq' in p ? '#225584' : '#4f5869'
   if (sel) circle(c, x, y, 14, '#ffffffb3', '#1267bd', 2)
   c.beginPath()
+  if(p.type==='VFR'){
+    for(let i=0;i<8;i++){
+      const r=i%2===0?8:2.6
+      c.lineTo(x+r*Math.cos(i*Math.PI/4),y+r*Math.sin(i*Math.PI/4))
+    }
+    c.closePath()
+    c.strokeStyle='white'
+    c.lineWidth=2.5
+    c.stroke()
+    c.fillStyle='#242d45'
+    c.fill()
+    return
+  }
   const n = 'freq' in p ? 6 : 3
   const a = n === 3 ? -Math.PI / 2 : 0
   const r = n === 6 ? 7 : 6
@@ -1034,10 +1057,13 @@ export function draw(c: Ctx, v: View, s: Scene, bg: Background, edges?: Zone[]) 
     for (const p of cat.navs)
       if (((l.nav || l.lowways || l.highways) && zoom >= 6.5) || mark(p) || routedPoint(p)) navPoint(p)
   }
-  if (l.fixes || l.lowways || l.highways || s.route.length || s.focus?.kind === 'fix') {
-    for (const p of cat.fixes) {
+  const standalone=l.flags && zoom>7.7 && (!isVFR || (bg.chartTiles?.native&&zoom<(displayed==='terminal'?11.1:10.3)))
+  const allFixes=l.fixes || l.lowways || l.highways || s.route.length || s.focus?.kind === 'fix'
+  if (standalone||allFixes) {
+    for (const p of allFixes?cat.fixes:standaloneVfr(cat.fixes)) {
       if ('visual' in p || !onMap(v, p, pad)) continue
       if (
+        (standalone && p.type==='VFR') ||
         (l.fixes && (zoom >= 10.1 || (zoom > 7.7 && (p.charts || p.type === 'VFR')))) ||
         (zoom >= 8.4 && ((l.lowways && p.charts & 1) || (l.highways && p.charts & 2))) ||
         mark(p) ||
@@ -1110,6 +1136,64 @@ export function draw(c: Ctx, v: View, s: Scene, bg: Background, edges?: Zone[]) 
       hits.push({ box: b, info: { type: 'weather', p }, hint: p.id + ' · ' + p.kind + ' · ' + altitudeText(p) })
     }
   const texts = new Set<string>()
+  if (s.references && !s.planView) {
+    // The optional USGS and dated DOF layers stay subordinate to navigation
+    // symbols and airspace. Never add these independent records to the route.
+    const gap = spacing(zoom < 10 ? 22 : zoom < 11.5 ? 10 : 3, s.density)
+    for (const p of s.references.rows) {
+      if (!onMap(v,p)) continue
+      const {x,y} = project(v,p)
+      const kind = p.source
+      const ref = {type:'reference' as const,p}
+      const symbol = box(x,y,kind==='print'?22:14,kind==='print'?17:14)
+      if(!occ.use(symbol,gap))continue
+      let text='',color='',hint=''
+      if(p.source==='print'){
+        const code=activityCode[p.activity]
+        color='#8a275c'
+        hint=p.name+' · FAA chart symbol'
+        rounded(c,x,y,20,16,1,'#fffffff0',color)
+        c.font=font(800,11)
+        label(c,code,x,y+.5,color,'')
+      }else if(p.source==='dof'){
+        color='#64380f'
+        hint=p.oas+' · '+p.kind+' · '+p.msl+' ft MSL ('+p.agl+' ft AGL) · DOF snapshot'
+        text=p.msl.toLocaleString('en-US')
+        c.beginPath()
+        c.moveTo(x-5,y+5)
+        c.lineTo(x,y-6)
+        c.lineTo(x+5,y+5)
+        c.closePath()
+        c.strokeStyle='#fff'
+        c.lineWidth=3
+        c.stroke()
+        c.fillStyle=color
+        c.fill()
+        c.fillRect(x-6,y+5,12,1.5)
+      }else{
+        const water=/Lake|Reservoir|Stream|Bay|Canal|Falls|Harbor|Swamp/.test(p.kind)
+        text=p.name
+        color=water?'#075d92':'#15534a'
+        hint=p.name+' · '+p.kind+' · '+p.st+' · GNIS'
+        c.fillStyle='white'
+        c.fillRect(x-4,y-4,8,8)
+        c.fillStyle=color
+        c.fillRect(x-2.5,y-2.5,5,5)
+        texts.add(text)
+      }
+      hits.push({box:symbol,info:ref,hint})
+      if(!text||s.quietRoute)continue
+      c.font=font(690,11.5)
+      const w=c.measureText(text).width+4
+      for(const dx of [1,-1]){
+        const cx=x+dx*(w/2+9),b=box(cx,y,w,15)
+        if(b.left<1||b.right>v.width-1||!occ.use(b,2))continue
+        label(c,text,cx,y+.4,color,'#fffffff5',3.4)
+        hits.push({box:b,info:ref,hint})
+        break
+      }
+    }
+  }
   function place(item: (typeof city)[number]) {
     const { kind, x, y, text, rank } = item
     const water = kind === 'water',

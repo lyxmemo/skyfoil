@@ -353,7 +353,7 @@ export default function ChartMap(props: MapProps) {
           const { x, y } = e.containerPoint
           const source=sheetPoint(x,y)
           tip.hidden = true
-          if(source&&state.current.mode==='browse'&&view&&view.zoom>=8.75&&!printed.peek(source.page.sheet.id,source.loc)) {
+          if(source&&!hits.some(h=>hit(h.box,x,y))&&state.current.mode==='browse'&&view&&view.zoom>=8.75&&!printed.peek(source.page.sheet.id,source.loc)) {
             const before=state.current.scene.chart
             await printed.read(source.page.sheet.id,source.loc)
             if(disposed||clickId!==id||before!==state.current.scene.chart||state.current.mode!=='browse'||state.current.lensActive)return
@@ -455,9 +455,9 @@ export default function ChartMap(props: MapProps) {
       )}
       <canvas className="map-canvas" ref={canvas} aria-hidden="true" />
       <div className="map-tip" ref={tooltip} hidden />
-      {warning && (
+      {(warning || props.scene.references?.warning) && (
         <div className="map-warning" role="status">
-          {warning}
+          {warning || props.scene.references?.warning}
         </div>
       )}
       {!ready && (

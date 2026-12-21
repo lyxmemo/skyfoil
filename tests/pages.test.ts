@@ -202,3 +202,52 @@ test(
     await assert.rejects(areaObstacles(scope, AbortSignal.abort(), new MapFiles()))
   },
 )
+
+test('Web airport cards identify supplemental forecasts, local-only feeds and direct FAA checks', async () => {
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { FullWeather } = await import('../app/AirportCard')
+  const { TfrList } = await import('../app/WeatherTools')
+  const { NoticeQuery } = await import('../app/NoticeEvidence')
+  const { airportScope } = await import('../app/noticeQuery')
+  const { forecastAt } = await import('../app/weather')
+  const read = (k: string) => JSON.parse(gunzipSync(readFileSync('public/aero/2612/' + k + '.bin')).toString())
+  const cat = new Catalog(async (key) => read(key))
+  await cat.base()
+  const a = cat.indexed.get('KSEA')!,
+    d = read('WA').KSEA
+  const time = Date.parse('2026-12-21T23:00Z')
+  const report = stationBulletin('KSEA', {
+    productCode: 'TAF',
+    issuanceTime: '2026-12-21T19:26Z',
+    productText: 'TAF AMD\nKSEA 211926Z 2119/2224 29010G20KT P6SM SCT015 BKN025=',
+  })!
+  const rawWx = emptyWx()
+  rawWx.taf.KSEA = { ...report, received: time }
+  const status = { metar: { busy: false, time, error: false }, taf: { busy: false, time: 0, error: true } }
+  const wx = currentWeather(rawWx, status, time)
+  const m = {
+    cat,
+    wx,
+    rawWx,
+    status,
+    now: time,
+    prefs: {},
+    stationCheck: { id: 'KSEA', status: 'ready', time, taf: report },
+    noticeFeed: {},
+    library: { heads: new Map(), all: () => [] },
+    route: { pts: [], speed: 120, burn: 9, alt: 5500 },
+    online: true,
+  } as unknown as import('../app/model').Model
+  const panel = renderToStaticMarkup(createElement(FullWeather, { m, a, d, t: forecastAt(a, wx) }))
+  assert.match(panel, /NWS · KSEA/)
+  assert.match(panel, /29010G20KT/)
+  assert.doesNotMatch(panel, /Check public D-ATIS|Check keyed feed|No TAF in the latest feed|TAF · Unavailable/)
+  const tfr = renderToStaticMarkup(createElement(TfrList, { m, term: '', query: () => {} }))
+  assert.match(tfr, /TFR coverage is unchecked/)
+  assert.match(tfr, /https:\/\/tfr.faa.gov\//)
+  assert.doesNotMatch(tfr, /Retry|0 notices/)
+  const notices = renderToStaticMarkup(createElement(NoticeQuery, { m, scope: airportScope(a, time) }))
+  assert.match(notices, /FAA NOTAM Search/)
+  assert.doesNotMatch(notices, /Check configured source/)
+})

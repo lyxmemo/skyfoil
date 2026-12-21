@@ -94,6 +94,39 @@ export function Swatch({ k }: { k: string }) {
         <circle cx="12" cy="12" r="2" fill="#225584" />
       </svg>
     )
+  if (k === 'flags')
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 22V2L20 7 4 12Z" stroke="#a1224b" strokeWidth="2" fill="#a1224b" />
+      </svg>
+    )
+  if (k === 'waypoint')
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z" fill="#242d45" />
+      </svg>
+    )
+  if (k === 'activities')
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1.5" y="3" width="21" height="18" stroke="#8a275c" strokeWidth="1.6" fill="#fff" />
+        <text x="12" y="17" textAnchor="middle" fontSize="13" fontWeight="800" fill="#8a275c">
+          G
+        </text>
+      </svg>
+    )
+  if (k === 'obstacles')
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 19 12 3 20 19Z M2 20H22" stroke="#64380f" strokeWidth="1.7" fill="#64380f" />
+      </svg>
+    )
+  if (k === 'places')
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="8" y="8" width="8" height="8" fill="#15534a" />
+      </svg>
+    )
   if (k === 'fix')
     return (
       <svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24">

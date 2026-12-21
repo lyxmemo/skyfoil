@@ -171,6 +171,9 @@ export type Filters = {
   nav: boolean
   fixes: boolean
   flags: boolean
+  activities: boolean
+  obstacles: boolean
+  places: boolean
   lowways: boolean
   highways: boolean
   wx: boolean
@@ -210,6 +213,9 @@ export const defaultFilters: Filters = {
   nav: false,
   fixes: false,
   flags: true,
+  activities: false,
+  obstacles: false,
+  places: false,
   lowways: false,
   highways: false,
   wx: false,

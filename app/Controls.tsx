@@ -1,5 +1,6 @@
 'use client'
 import { localFeed,pages } from './hosting'
+import {mapSource} from './chartObjects'
 import { keyLabel } from './keyboard'
 import { ImageryLegend, StormSummary } from './ImageryControls'
 import { timedLayers, optionalFeeds } from './imagery'
@@ -309,7 +310,11 @@ function LayersBody({ m, changeLayers, level, changeLevel, changePrefs }: Overla
               note="Zoom in for approach fixes"
               swatch="fix"
             />
-            <LineOption m={m} k="flags" title="VFR checkpoints" note="Flags and named references · printed symbols stay selectable" />
+            <LineOption m={m} k="flags" title="VFR checkpoints & waypoints" swatch="flags" note="Charted flags and standalone FAA VP fixes" />
+            <LineOption m={m} k="activities" title="Flight activity" swatch="activities" note="Chart symbols · zoom 8 and closer" />
+            <LineOption m={m} k="obstacles" title="Obstacles · ft MSL" swatch="obstacles" note={'FAA DOF · '+mapSource.dof.date+' · zoom 9.5+'} />
+            <LineOption m={m} k="places" title="Geographic names" swatch="places" note="USGS GNIS · zoom 9.5 and closer" />
+            {(m.layers.places||m.layers.obstacles)&&<p className="subtle">Separate reference datasets. Symbols are spaced to fit the map and may differ from the chart. Zoom in or inspect a point to see nearby records.</p>}
             <LineOption m={m} k="lowways" title="Low airways" note="V and T routes" swatch="low" />
             <LineOption m={m} k="highways" title="High airways" note="J and Q routes" swatch="high" />
             <AirwayCoverage m={m} />
@@ -535,7 +540,7 @@ function Legend({ m }: { m: Model }) {
             {line(
               'tfr',
               'Temporary flight restriction',
-              'Published areas can include future events. The FAA list may include notices without polygons.',
+              pages?'Unchecked on this web map. Review the FAA TFR list and map separately.':'Published areas can include future events. The FAA list may include notices without polygons.',
             )}
             <p className="muted">
               SFC is the surface. MSL is mean sea level. AGL is height above ground. Class A and G are not
@@ -554,6 +559,11 @@ function Legend({ m }: { m: Model }) {
               'Hexagon for radio navigation facilities. Select for type and frequency.',
             )}
             {line('fix', 'Fix or waypoint', 'Triangle for an indexed navigation point.')}
+            {line('flags','Visual checkpoint','Select the printed name, flag or pole. A flag can be offset from a published waypoint.')}
+            {line('waypoint','VFR waypoint','Four-point star for an FAA VP identifier. A checkpoint and a published fix may share one flag.')}
+            {line('activities','Flight activity overlay','A aerobatics · G glider · H hang glider · U ultralight · UA unmanned aircraft · J parachuting · L launch site · S sporting event site. Check actual activity separately.')}
+            {line('obstacles','Obstacle overlay · FAA DOF','Height above mean sea level in feet. Select for AGL, verification status and the record date. Snapshot only.')}
+            {line('places','Geographic names · USGS GNIS','Green squares mark named locations. Blue squares identify water features. The layer includes places absent from the FAA print.')}
             {line('low', 'Low airway', 'V or T route segments. Tap an airway ID for details.')}
             {line('high', 'High airway', 'J or Q route segments. Coverage is partial.')}
             {line('route', 'Flight plan', 'Solid magenta line joins planned waypoints along a great circle.')}

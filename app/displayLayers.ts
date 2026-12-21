@@ -1,4 +1,4 @@
-import {localFeed} from './hosting'
+import { localFeed } from './hosting'
 import { type Chart, type Filters, type OverlayKey } from './core'
 export const densityOptions = ['Sparse', 'Standard', 'Detailed'] as const
 export type Density = (typeof densityOptions)[number]
@@ -31,7 +31,10 @@ const titles: Record<OverlayKey, string> = {
   altitude: 'Airspace limits',
   nav: 'Navaids',
   fixes: 'Fixes',
-  flags: 'VFR checkpoints',
+  flags: 'VFR checkpoints & waypoints',
+  activities: 'Flight activity',
+  obstacles: 'Obstacle snapshot',
+  places: 'USGS places',
   lowways: 'Low airways',
   highways: 'High airways',
   wx: 'Flight category',
@@ -55,7 +58,7 @@ const titles: Record<OverlayKey, string> = {
   points: 'User points',
 }
 export function describeLayers(l: Filters, chart: Chart, z: number, d?: Density) {
-  const enabled = Object.keys(titles).filter((k) => !localFeed(k)&&l[k as OverlayKey]) as OverlayKey[]
+  const enabled = Object.keys(titles).filter((k) => !localFeed(k) && l[k as OverlayKey]) as OverlayKey[]
   const scaled: OverlayKey[] = [],
     names: OverlayKey[] = [],
     manual: OverlayKey[] = []
@@ -74,7 +77,9 @@ export function describeLayers(l: Filters, chart: Chart, z: number, d?: Density)
       (['e', 'transition'].includes(k) && z < 7.35) ||
       (k === 'altitude' && z < (vfr ? 7 : 8.1)) ||
       (k === 'nav' && z < 6.5) ||
-      ((k === 'fixes'|| k === 'flags') && z <= 7.7) ||
+      ((k === 'fixes' || k === 'flags') && z <= 7.7) ||
+      (k === 'activities' && z < 8) ||
+      ((k === 'obstacles' || k === 'places') && z < 9.5) ||
       (['lowways', 'highways'].includes(k) && z < 7.2) ||
       (k === 'city' && chart !== 'aero' && chart !== 'street')
     )
